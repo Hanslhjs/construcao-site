@@ -1,0 +1,39 @@
+<svg width="260" height="260" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_8_42)">
+<rect width="260" height="260" rx="130" fill="#1E1E1E"/>
+<circle cx="130" cy="130" r="118.85" stroke-width="1.5" stroke="#F7F1E6" stroke-opacity="0.35"/>
+<circle cx="130" cy="130" r="108.45" stroke-width="1.5" stroke="#F7F1E6" stroke-opacity="0.35"/>
+<circle cx="130" cy="130" r="98.05" stroke-width="1.5" stroke="#F7F1E6" stroke-opacity="0.35"/>
+<circle cx="130" cy="130" r="87.65" stroke-width="1.5" stroke="#F7F1E6" stroke-opacity="0.35"/>
+<circle cx="130" cy="130" r="77.25" stroke-width="1.5" stroke="#F7F1E6" stroke-opacity="0.35"/>
+<rect x="130" width="130" height="260" fill="#1E1E1E"/>
+<g clip-path="url(#clip1_8_42)">
+<rect x="131" y="-26.48" width="69.216" height="32.96" rx="3" fill="#C95836"/>
+<rect x="131" y="13.52" width="31.088" height="32.96" rx="3" fill="#C95836"/>
+<rect x="169.128" y="13.52" width="69.216" height="32.96" rx="3" fill="#C95836"/>
+<rect x="131" y="53.52" width="69.216" height="32.96" rx="3" fill="#C95836"/>
+<rect x="207.256" y="53.52" width="69.216" height="32.96" rx="3" fill="#C95836"/>
+<rect x="169.128" y="93.52" width="69.216" height="32.96" rx="3" fill="#C95836"/>
+<rect x="245.384" y="93.52" width="69.216" height="32.96" rx="3" fill="#C95836"/>
+<rect x="131" y="133.52" width="69.216" height="32.96" rx="3" fill="#C95836"/>
+<rect x="207.256" y="133.52" width="69.216" height="32.96" rx="3" fill="#C95836"/>
+<rect x="131" y="173.52" width="31.088" height="32.96" rx="3" fill="#C95836"/>
+<rect x="169.128" y="173.52" width="69.216" height="32.96" rx="3" fill="#C95836"/>
+<rect x="245.384" y="173.52" width="69.216" height="32.96" rx="3" fill="#C95836"/>
+<rect x="131" y="213.52" width="69.216" height="32.96" rx="3" fill="#C95836"/>
+<rect x="207.256" y="213.52" width="69.216" height="32.96" rx="3" fill="#C95836"/>
+<rect x="131" y="253.52" width="31.088" height="32.96" rx="3" fill="#C95836"/>
+</g>
+<circle cx="130" cy="130" r="55" fill="#1E1E1E"/>
+<circle cx="130" cy="130" r="46.8" fill="#E8662A"/>
+<circle cx="130" cy="130" r="9.1" fill="#F7F1E6"/>
+</g>
+<defs>
+<clipPath id="clip0_8_42">
+<rect width="260" height="260" rx="130" fill="white"/>
+</clipPath>
+<clipPath id="clip1_8_42">
+<rect width="153.6" height="320" fill="white" transform="translate(131 -30)"/>
+</clipPath>
+</defs>
+</svg>

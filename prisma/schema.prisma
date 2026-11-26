@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  passwordHash String @map("password_hash")
+  name      String
+  role      String   @default("EDITOR") // "ADMIN" | "EDITOR"
+  createdAt DateTime @default(now()) @map("created_at")
+  news      News[]
+
+  @@map("users")
+}
+
+model Manifestation {
+  id              Int      @id @default(autoincrement())
+  protocol        String   @unique // GC-2026-0042
+  type            String   // SUGESTAO | RECLAMACAO | IDEIA | RELATO | DEMANDA
+  title           String
+  content         String
+  authorName      String?  @map("author_name")
+  authorEmail     String?  @map("author_email")
+  status          String   @default("RECEBIDA") // RECEBIDA | EM_ANALISE | EM_ANDAMENTO | RESPONDIDA | ARQUIVADA
+  responseText    String?  @map("response_text")
+  respondedBy     Int?     @map("responded_by")
+  respondedAt     DateTime? @map("responded_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  history         ManifestationHistory[]
+
+  @@index([protocol])
+  @@index([status])
+  @@index([createdAt])
+  @@map("manifestations")
+}
+
+model ManifestationHistory {
+  id               Int      @id @default(autoincrement())
+  manifestationId  Int      @map("manifestation_id")
+  manifestation    Manifestation @relation(fields: [manifestationId], references: [id], onDelete: Cascade)
+  statusFrom       String?  @map("status_from")
+  statusTo         String   @map("status_to")
+  note             String?
+  changedBy        Int?     @map("changed_by")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@map("manifestation_history")
+}
+
+model News {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  title       String
+  excerpt     String
+  content     String
+  coverImage  String?  @map("cover_image")
+  published   Boolean  @default(false)
+  authorId    Int      @map("author_id")
+  author      User     @relation(fields: [authorId], references: [id])
+  publishedAt DateTime? @map("published_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("news")
+}
