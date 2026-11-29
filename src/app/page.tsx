@@ -15,7 +15,6 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Container } from "@/components/ui/container";
 import { Badge } from "@/components/ui/badge";
@@ -269,8 +268,6 @@ function FinalCTA() {
 export default function Home() {
   return (
     <>
-      <SiteHeader />
-
       <main id="main-content">
         {/* ================= HERO ================= */}
         <HeroCollage />

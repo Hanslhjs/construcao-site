@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
-import { Abril_Fatface, Bebas_Neue, DM_Sans, Caveat } from "next/font/google";
+import {
+  Abril_Fatface,
+  Archivo_Black,
+  Bebas_Neue,
+  Caveat,
+  DM_Sans,
+} from "next/font/google";
 import "./globals.css";
+import "../components/hero/hero-collage.css";
 
 const abrilFatface = Abril_Fatface({
   subsets: ["latin"],
@@ -30,6 +37,14 @@ const caveat = Caveat({
   weight: ["400", "500", "600", "700"],
 });
 
+// Archivo Black — headline pesada do hero (o SVG usa um grotesco bold)
+const archivoBlack = Archivo_Black({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-heavy",
+  weight: "400",
+});
+
 export const metadata: Metadata = {
   title: {
     default: "Grêmio Construção — Sua voz constrói",
@@ -51,7 +66,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className={`${abrilFatface.variable} ${bebasNeue.variable} ${dmSans.variable} ${caveat.variable}`}>
+    <html
+      lang="pt-BR"
+      className={`${abrilFatface.variable} ${bebasNeue.variable} ${dmSans.variable} ${caveat.variable} ${archivoBlack.variable}`}
+    >
       <body className="min-h-dvh bg-paper font-body text-ink antialiased">
         {children}
       </body>
