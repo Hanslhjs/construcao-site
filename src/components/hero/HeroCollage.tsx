@@ -187,27 +187,30 @@ export default function HeroCollage() {
         aria-labelledby="hero-title"
       >
         <div className="hero-collage__stage">
-          {/* Fundo: header creme rasgado + bloco terracota */}
-          <div className="hero-collage__bg" aria-hidden="true" />
+          {/* Parte visual: fundo + camadas da colagem. Fica num wrapper
+              próprio para que no tablet a colagem mantenha sua proporção
+              enquanto o texto desce abaixo dela. */}
+          <div className="hero-collage__visual">
+            <div className="hero-collage__bg" aria-hidden="true" />
 
-          {/* Camadas da colagem */}
-          <div className="hero-collage__art" aria-hidden="true">
-            {layers.map((layer) => (
-              <div
-                key={layer.key}
-                className={`hero-collage__layer hero-collage__layer--${layer.key}`}
-              >
-                <Image
-                  src={layer.src}
-                  alt=""
-                  width={layer.w}
-                  height={layer.h}
-                  className="hero-collage__img"
-                  sizes={layer.sizes}
-                  priority={layer.priority}
-                />
-              </div>
-            ))}
+            <div className="hero-collage__art" aria-hidden="true">
+              {layers.map((layer) => (
+                <div
+                  key={layer.key}
+                  className={`hero-collage__layer hero-collage__layer--${layer.key}`}
+                >
+                  <Image
+                    src={layer.src}
+                    alt=""
+                    width={layer.w}
+                    height={layer.h}
+                    className="hero-collage__img"
+                    sizes={layer.sizes}
+                    priority={layer.priority}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Header integrado — a colagem sobe por trás dele */}
@@ -263,37 +266,38 @@ export default function HeroCollage() {
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
           </header>
-        </div>
 
-        {/* Conteúdo textual */}
-        <div className="hero-collage__content">
-          <h1 id="hero-title" className="hero-collage__headline">
-            Sua voz <span className="hero-collage__highlight">Constrói</span>
-            <br />a escola
-          </h1>
+          {/* Conteúdo textual — dentro do stage para que no celular
+              título, subtítulo e CTA permaneçam dentro do hero. */}
+          <div className="hero-collage__content">
+            <h1 id="hero-title" className="hero-collage__headline">
+              Sua voz <span className="hero-collage__highlight">Constrói</span>
+              <br />a escola
+            </h1>
 
-          <p className="hero-collage__subheadline">
-            Envie sugestões, reclamações, ideias e perguntas ao Grêmio. Escolha
-            se quer se identificar ou falar anonimamente.
-          </p>
+            <p className="hero-collage__subheadline">
+              Envie sugestões, reclamações, ideias e perguntas ao Grêmio. Escolha
+              se quer se identificar ou falar anonimamente.
+            </p>
 
-          <div className="hero-collage__cta">
-            <Link
-              href="/enviar"
-              className="hero-collage__btn hero-collage__btn--primary"
-            >
-              Começar agora
-            </Link>
-            <Link
-              href="/#como-funciona"
-              className="hero-collage__btn hero-collage__btn--secondary"
-            >
-              Saiba mais
-            </Link>
-          </div>
+            <div className="hero-collage__cta">
+              <Link
+                href="/enviar"
+                className="hero-collage__btn hero-collage__btn--primary"
+              >
+                Começar agora
+              </Link>
+              <Link
+                href="/#como-funciona"
+                className="hero-collage__btn hero-collage__btn--secondary"
+              >
+                Saiba mais
+              </Link>
+            </div>
 
-          <div className="hero-collage__signature">
-            <span className="hero-collage__sig-text">Grêmio Construção</span>
+            <div className="hero-collage__signature">
+              <span className="hero-collage__sig-text">Grêmio Construção</span>
+            </div>
           </div>
         </div>
       </section>
