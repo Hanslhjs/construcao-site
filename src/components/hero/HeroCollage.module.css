@@ -1,0 +1,472 @@
+.hero {
+  position: relative;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  aspect-ratio: 1440 / 923;
+  min-height: 600px;
+  background: var(--color-paper);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Bloco-pôster laranja com rasgo */
+.posterBlock {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.tornBg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Wrapper da colagem (lado direito) */
+.collageWrapper {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 60%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Camada base para elementos da colagem */
+.layer {
+  position: absolute;
+  transform-origin: center center;
+}
+
+.collageImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
+}
+
+/* Posicionamento baseado no SVG original (percentuais do container 1440x923) */
+
+/* Megafone: x=36.6%, y=9.4%, w=20.9%, rot=-3.56deg */
+.megaphone {
+  left: 36.6%;
+  top: 9.4%;
+  width: 20.9%;
+  aspect-ratio: 647 / 585;
+  transform: rotate(-3.56deg);
+}
+
+/* Fita musical vertical: x=-2.5%, y=9.75%, w=17.4%, rot=+1.03deg */
+.ribbon {
+  left: -2.5%;
+  top: 9.75%;
+  width: 17.4%;
+  aspect-ratio: 246 / 599;
+  transform: rotate(1.03deg);
+}
+
+/* Partitura: x=81.5%, y=0%, w=27.1%, rot=+21.53deg */
+.sheet {
+  left: 81.5%;
+  top: 0%;
+  width: 27.1%;
+  aspect-ratio: 322 / 285;
+  transform: rotate(21.53deg);
+}
+
+/* Retrato sépia: x≈64.9%, y=3.6%, w≈31.9%, rot≈-11.3deg (matrix) */
+.sepia {
+  left: 64.9%;
+  top: 3.6%;
+  width: 31.9%;
+  aspect-ratio: 493 / 713;
+  transform: rotate(-11.3deg);
+}
+
+/* Vinil: x=70.5%, y=37.3%, w=34%, rot=0 */
+.vinyl {
+  left: 70.5%;
+  top: 37.3%;
+  width: 34%;
+  aspect-ratio: 1 / 1;
+}
+
+/* Retrato principal: x=47.8%, y=13.5%, w=41.9% */
+.portrait {
+  left: 47.8%;
+  top: 13.5%;
+  width: 41.9%;
+  aspect-ratio: 796 / 750;
+}
+
+/* Papel branco rasgado: x=55.3%, y=37.7%, w=50.9%, rot=+17.03deg */
+.paper {
+  left: 55.3%;
+  top: 37.7%;
+  width: 50.9%;
+  aspect-ratio: 1200 / 765;
+  transform: rotate(17.03deg);
+  opacity: 0.6;
+}
+
+/* Conteúdo textual (esquerda - 40%) */
+.content {
+  position: absolute;
+  left: 6%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38%;
+  max-width: 520px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.eyebrow {
+  font-family: var(--font-condensed);
+  font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  opacity: 0.6;
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  line-height: 0.95;
+  font-weight: 400;
+  color: var(--color-ink);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.highlight {
+  color: #C95836; /* terracota do SVG */
+  position: relative;
+  z-index: 1;
+}
+
+.highlight::after {
+  content: "";
+  position: absolute;
+  bottom: 0.15em;
+  left: -0.1em;
+  right: -0.1em;
+  height: 0.45em;
+  background: var(--color-paper-highlight);
+  clip-path: polygon(
+    0% 15%,
+    5% 0%,
+    15% 5%,
+    30% 0%,
+    40% 10%,
+    55% 0%,
+    65% 8%,
+    80% 0%,
+    90% 6%,
+    100% 0%,
+    100% 100%,
+    85% 95%,
+    70% 100%,
+    55% 92%,
+    40% 100%,
+    25% 95%,
+    10% 100%,
+    0% 90%
+  );
+  z-index: -1;
+  transform: rotate(-1.5deg);
+}
+
+.subheadline {
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.6;
+  color: var(--color-ink);
+  opacity: 0.85;
+  margin: 0;
+  max-width: 480px;
+}
+
+.ctaGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.btn {
+  font-family: var(--font-condensed);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.875rem 2rem;
+  border-radius: var(--radius-poster);
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.btnPrimary {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border: 2px solid var(--color-ink);
+}
+
+.btnPrimary:hover,
+.btnPrimary:focus-visible {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.btnSecondary {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: 2px solid var(--color-ink);
+}
+
+.btnSecondary:hover,
+.btnSecondary:focus-visible {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-ink);
+  opacity: 0.3;
+  width: fit-content;
+}
+
+.dash {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-ink),
+    transparent
+  );
+  max-width: 80px;
+}
+
+.sigText {
+  font-family: var(--font-handwritten);
+  font-size: 1rem;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+/* Tablet: 1024px e abaixo */
+@media (max-width: 1024px) {
+  .hero {
+    aspect-ratio: auto;
+    min-height: auto;
+    padding-bottom: 40%;
+  }
+
+  .collageWrapper {
+    width: 100%;
+    right: 0;
+    opacity: 0.7;
+  }
+
+  .content {
+    left: 5%;
+    right: 5%;
+    top: auto;
+    bottom: 5%;
+    transform: none;
+    width: 90%;
+    max-width: none;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      var(--color-paper) 40%,
+      var(--color-paper) 100%
+    );
+    padding: 2rem 1.5rem 1.5rem;
+    border-radius: var(--radius-poster) var(--radius-poster) 0 0;
+  }
+
+  .headline {
+    font-size: clamp(2.5rem, 7vw, 4rem);
+  }
+
+  /* Ajustes de colagem no tablet */
+  .megaphone { width: 25%; left: 30%; top: 5%; }
+  .ribbon { display: none; }
+  .sheet { width: 22%; left: 75%; top: -5%; }
+  .sepia { width: 28%; left: 58%; top: 5%; }
+  .vinyl { width: 28%; left: 65%; top: 30%; }
+  .portrait { width: 45%; left: 40%; top: 10%; }
+  .paper { width: 45%; left: 50%; top: 30%; opacity: 0.4; }
+}
+
+/* Mobile: 640px e abaixo - arte própria */
+@media (max-width: 640px) {
+  .hero {
+    padding-bottom: 0;
+    min-height: auto;
+  }
+
+  .posterBlock {
+    border-radius: 0 0 var(--radius-poster) var(--radius-poster);
+  }
+
+  .collageWrapper {
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin-top: -1px;
+    opacity: 1;
+    pointer-events: none;
+  }
+
+  .content {
+    position: relative;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    padding: 2rem 1.25rem;
+    background: var(--color-orange);
+    border-radius: 0;
+    color: var(--color-paper);
+    text-align: center;
+    align-items: center;
+  }
+
+  .eyebrow {
+    color: var(--color-paper);
+    opacity: 0.8;
+  }
+
+  .headline {
+    color: var(--color-paper);
+    font-size: clamp(2rem, 8vw, 3rem);
+    text-align: center;
+  }
+
+  .highlight::after {
+    background: var(--color-paper);
+  }
+
+  .subheadline {
+    color: var(--color-paper);
+    opacity: 0.9;
+    max-width: none;
+    text-align: center;
+  }
+
+  .ctaGroup {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .btn {
+    flex: 1;
+    min-width: 140px;
+    padding: 1rem 1.5rem;
+  }
+
+  .btnPrimary {
+    background: var(--color-paper);
+    color: var(--color-orange);
+    border-color: var(--color-paper);
+  }
+
+  .btnPrimary:hover,
+  .btnPrimary:focus-visible {
+    background: var(--color-paper-highlight);
+    color: var(--color-ink);
+  }
+
+  .btnSecondary {
+    background: transparent;
+    color: var(--color-paper);
+    border-color: var(--color-paper);
+  }
+
+  .btnSecondary:hover,
+  .btnSecondary:focus-visible {
+    background: var(--color-paper);
+    color: var(--color-orange);
+  }
+
+  .signature {
+    border-top-color: var(--color-paper);
+    opacity: 0.6;
+    justify-content: center;
+  }
+
+  .dash {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-paper),
+      transparent
+    );
+  }
+
+  .sigText {
+    color: var(--color-paper);
+  }
+
+  /* Colagem mobile simplificada */
+  .megaphone {
+    width: 18%;
+    left: 5%;
+    top: 10%;
+    transform: rotate(-5deg);
+  }
+
+  .ribbon,
+  .sheet,
+  .sepia,
+  .paper {
+    display: none;
+  }
+
+  .vinyl {
+    width: 22%;
+    right: 5%;
+    left: auto;
+    top: 15%;
+  }
+
+  .portrait {
+    width: 55%;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    transition: none !important;
+    animation: none !important;
+  }
+}

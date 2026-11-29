@@ -1,17 +1,33 @@
 import type { Metadata } from "next";
-import { Inter, Sora } from "next/font/google";
+import { Abril_Fatface, Bebas_Neue, DM_Sans, Caveat } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const abrilFatface = Abril_Fatface({
   subsets: ["latin"],
   display: "swap",
+  variable: "--font-display",
+  weight: "400",
 });
 
-const sora = Sora({
-  variable: "--font-sora",
+const bebasNeue = Bebas_Neue({
   subsets: ["latin"],
   display: "swap",
+  variable: "--font-condensed",
+  weight: "400",
+});
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-body",
+  weight: ["400", "500", "600", "700"],
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-handwritten",
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -35,8 +51,8 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${sora.variable}`}>
-      <body className="min-h-dvh bg-ink font-sans text-cream antialiased">
+    <html lang="pt-BR" className={`${abrilFatface.variable} ${bebasNeue.variable} ${dmSans.variable} ${caveat.variable}`}>
+      <body className="min-h-dvh bg-paper font-body text-ink antialiased">
         {children}
       </body>
     </html>

@@ -2,30 +2,115 @@
 
 /* ============================================================
    Design System — Grêmio Construção
-   Cores extraídas do manual de identidade visual
+   Indie/MPB/Chico Buarque Collage Aesthetic
    ============================================================ */
+
 @theme {
-  /* Cores */
-  --color-ink: #1e1e1e; /* fundo principal */
-  --color-ink-soft: #242424; /* inputs, faixas */
-  --color-surface: #2a2a2a; /* cards */
-  --color-surface-2: #333333; /* hover de cards */
-  --color-line: rgba(247, 241, 230, 0.12); /* bordas sutis */
-  --color-cream: #f7f1e6; /* texto principal */
-  --color-terracotta: #c95836; /* cor primária (tijolo) */
+  /* === CORES — Paleta Expressiva Collage === */
+  /* Base: papel envelhecido, creme, bege */
+  --color-paper: #fdf8f0;           /* fundo principal — papel envelhecido quente */
+  --color-paper-dark: #f3ebe0;      /* cards, faixas — papel mais escuro */
+  --color-paper-darker: #e8dfd0;    /* hover, bordas */
+  --color-ink: #1a1a1a;             /* texto principal — preto suave (não puro) */
+  --color-ink-soft: #3d3d3d;        /* texto secundário */
+  --color-ink-muted: #6b6b6b;       /* texto muted, placeholders */
+
+  /* Cores de destaque — vibrantes, expressivas */
+  --color-mustard: #c9a227;         /* amarelo envelhecido/mostarda */
+  --color-mustard-deep: #a6851f;
+  --color-mustard-light: #e8c54a;
+
+  --color-terracotta: #c95836;      /* tijolo/terracota — identidade original mantida */
   --color-terracotta-deep: #a84528;
-  --color-orange: #e8662a; /* destaque / hover */
+  --color-orange: #e8662a;          /* laranja vibrante — primária do hero */
+  --color-orange-deep: #c94f1a;     /* laranja hover/ativo */
 
-  /* Tipografia */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", sans-serif;
-  --font-display: var(--font-sora), var(--font-inter), ui-sans-serif, system-ui,
-    sans-serif;
+  --color-paper-highlight: #ffe4c9; /* tira rasgada creme — highlight "constrói" */
 
-  /* Raios */
-  --radius-4xl: 2rem;
+  --color-magenta: #d6336c;         /* rosa vibrante/magenta */
+  --color-magenta-deep: #b02656;
+  --color-magenta-light: #f0689c;
+
+  --color-lime: #a4c639;            /* verde-limão */
+  --color-lime-deep: #8ab02e;
+  --color-lime-light: #c8e05a;
+
+  --color-blue: #2a7fd4;            /* azul profundo */
+  --color-blue-deep: #1e68b3;
+  --color-blue-light: #5aa3e8;
+  --color-blue-pale: #d6e8f7;       /* azul claro/pálido */
+
+  /* Neutros funcionais */
+  --color-white: #ffffff;
+  --color-black: #0d0d0d;
+  --color-line: rgba(26, 26, 26, 0.15);   /* bordas sutis sobre papel */
+  --color-line-strong: rgba(26, 26, 26, 0.3);
+
+  /* Rodapé — permanece escuro */
+  --color-footer-bg: #0f0f0f;
+  --color-footer-border: rgba(255, 255, 255, 0.08);
+  --color-footer-text: rgba(255, 255, 255, 0.7);
+  --color-footer-text-strong: #ffffff;
+
+  /* === TIPOGRAFIA === */
+  /* Abril Fatface — editorial serif dramática (headlines) */
+  --font-display: "Abril Fatface", Georgia, serif;
+  /* Bebas Neue — condensada forte (subheads, UI, labels) */
+  --font-condensed: "Bebas Neue", "Oswald", sans-serif;
+  /* Fonte de corpo — legível, neutra, complementa as expressivas */
+  --font-body: "DM Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* Manuscrita — para detalhes, assinaturas, anotações */
+  --font-handwritten: "Caveat", cursive;
+
+  /* Tamanhos de tipo fluidos (clamp) */
+  --text-display-xl: clamp(3.5rem, 8vw, 7rem);
+  --text-display-lg: clamp(2.5rem, 5vw, 4.5rem);
+  --text-display-md: clamp(2rem, 4vw, 3.5rem);
+  --text-display-sm: clamp(1.5rem, 3vw, 2.5rem);
+  --text-heading-xl: clamp(1.75rem, 3.5vw, 2.5rem);
+  --text-heading-lg: clamp(1.5rem, 3vw, 2rem);
+  --text-heading-md: clamp(1.25rem, 2.5vw, 1.5rem);
+  --text-heading-sm: clamp(1.125rem, 2vw, 1.25rem);
+  --text-body-lg: clamp(1.125rem, 2vw, 1.25rem);
+  --text-body: clamp(1rem, 1.5vw, 1.125rem);
+  --text-body-sm: clamp(0.875rem, 1.25vw, 1rem);
+  --text-caption: clamp(0.75rem, 1vw, 0.875rem);
+  --text-micro: clamp(0.625rem, 0.875vw, 0.75rem);
+
+  /* Espaçamento */
+  --space-section: clamp(4rem, 10vw, 8rem);
+  --space-section-sm: clamp(2.5rem, 6vw, 4rem);
+  --space-gap-lg: clamp(2rem, 4vw, 3rem);
+  --space-gap-md: clamp(1.5rem, 3vw, 2rem);
+  --space-gap-sm: clamp(1rem, 2vw, 1.5rem);
+
+  /* Raios — orgânicos, não perfeitos */
+  --radius-organic: 1.5rem;
+  --radius-organic-lg: 2.5rem;
+  --radius-organic-xl: 4rem;
+  --radius-pill: 9999px;
+  --radius-poster: 4px;             /* botões/cards estilo pôster — cantos leves */
+
+  /* Sombras — profundidade de papel/collage */
+  --shadow-paper: 0 4px 20px -4px rgba(26, 26, 26, 0.08), 0 1px 4px -2px rgba(26, 26, 26, 0.06);
+  --shadow-paper-lg: 0 12px 40px -12px rgba(26, 26, 26, 0.12), 0 4px 16px -4px rgba(26, 26, 26, 0.08);
+  --shadow-lifted: 0 20px 60px -20px rgba(26, 26, 26, 0.15), 0 8px 24px -8px rgba(26, 26, 26, 0.1);
+  --shadow-glow-mustard: 0 0 60px -10px rgba(201, 162, 39, 0.4);
+  --shadow-glow-magenta: 0 0 60px -10px rgba(214, 51, 108, 0.35);
+  --shadow-glow-terracotta: 0 0 60px -10px rgba(201, 88, 54, 0.4);
+
+  /* Z-index */
+  --z-bg: 0;
+  --z-base: 1;
+  --z-content: 10;
+  --z-sticky: 50;
+  --z-modal: 100;
+  --z-toast: 200;
 }
 
+/* ============================================================
+   BASE LAYER
+   ============================================================ */
 @layer base {
   * {
     border-color: var(--color-line);
@@ -35,64 +120,899 @@
     scroll-behavior: smooth;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
   body {
-    background-color: var(--color-ink);
-    color: var(--color-cream);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
+  /* Seleção de texto */
   ::selection {
-    background-color: var(--color-terracotta);
-    color: var(--color-cream);
+    background-color: var(--color-magenta);
+    color: var(--color-white);
+  }
+  ::-moz-selection {
+    background-color: var(--color-magenta);
+    color: var(--color-white);
   }
 
-  /* Scrollbar discreta */
+  /* Scrollbar — estilo collage */
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
   }
   ::-webkit-scrollbar-track {
-    background: var(--color-ink);
+    background: var(--color-paper);
+    border-left: 1px solid var(--color-line);
   }
   ::-webkit-scrollbar-thumb {
-    background: #3a3a3a;
+    background: linear-gradient(180deg, var(--color-mustard), var(--color-terracotta));
     border-radius: 9999px;
-    border: 2px solid var(--color-ink);
+    border: 3px solid var(--color-paper);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #4a4a4a;
+    background: linear-gradient(180deg, var(--color-mustard-deep), var(--color-terracotta-deep));
+  }
+  ::-webkit-scrollbar-corner {
+    background: var(--color-paper);
+  }
+
+  /* Foco visível acessível */
+  :focus-visible {
+    outline: 2px solid var(--color-magenta);
+    outline-offset: 3px;
+  }
+
+  /* Tipografia base para headings */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--color-ink);
+  }
+
+  h1 { font-size: var(--text-display-xl); }
+  h2 { font-size: var(--text-display-lg); }
+  h3 { font-size: var(--text-heading-xl); }
+  h4 { font-size: var(--text-heading-lg); }
+  h5 { font-size: var(--text-heading-md); }
+  h6 { font-size: var(--text-heading-sm); }
+
+  /* Classe utilitária para fonte condensada */
+  .font-condensed {
+    font-family: var(--font-condensed);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Classe utilitária para fonte manuscrita */
+  .font-handwritten {
+    font-family: var(--font-handwritten);
+    font-weight: 400;
   }
 }
 
 /* ============================================================
-   Utilitários personalizados
+   UTILITÁRIOS PERSONALIZADOS — COLLAGE AESTHETIC
    ============================================================ */
 
-/* Grade de fundo (referência ao "projeto/construção") */
-@utility bg-grid {
-  background-image:
-    linear-gradient(to right, rgba(247, 241, 230, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(247, 241, 230, 0.05) 1px, transparent 1px);
-  background-size: 56px 56px;
+@layer utilities {
+  /* --- Texturas de Base --- */
+
+  /* Grão de filme / ruído sutil */
+  .bg-grain {
+    position: relative;
+  }
+  .bg-grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 256px 256px;
+    mix-blend-mode: overlay;
+  }
+
+  /* Halftone (retícula) — pattern SVG */
+  .bg-halftone {
+    position: relative;
+  }
+  .bg-halftone::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='3.5' fill='%231a1a1a'/%3E%3C/svg%3E");
+    background-size: 20px 20px;
+    mix-blend-mode: multiply;
+  }
+
+  /* Halftone colorido — para áreas de destaque */
+  .bg-halftone-color {
+    position: relative;
+  }
+  .bg-halftone-color::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4' fill='%23d6336c'/%3E%3C/svg%3E");
+    background-size: 24px 24px;
+    mix-blend-mode: screen;
+  }
+
+  /* Textura de papel rasgado / xerox — máscara irregular */
+  .mask-torn {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Cpath fill='black' d='M0,0 L400,0 L400,180 Q350,190 300,200 Q250,210 200,200 Q150,190 100,200 Q50,210 0,200 Z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Cpath fill='black' d='M0,0 L400,0 L400,180 Q350,190 300,200 Q250,210 200,200 Q150,190 100,200 Q50,210 0,200 Z'/%3E%3C/svg%3E");
+    -webkit-mask-size: cover;
+    mask-size: cover;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  /* Borda irregular / recorte manual */
+  .border-torn {
+    position: relative;
+  }
+  .border-torn::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 1.5rem;
+    border: 1px solid var(--color-line);
+    clip-path: polygon(
+      0% 0%,
+      100% 0%,
+      100% calc(100% - 8px),
+      calc(100% - 12px) 100%,
+      0% 100%
+    );
+    pointer-events: none;
+  }
+
+  /* Tira rasgada creme — highlight de palavra (estilo "constrói" do hero) */
+  .torn-highlight {
+    position: relative;
+    z-index: 1;
+  }
+  .torn-highlight::after {
+    content: "";
+    position: absolute;
+    bottom: 0.15em;
+    left: -0.1em;
+    right: -0.1em;
+    height: 0.45em;
+    background: var(--color-paper-highlight);
+    clip-path: polygon(
+      0% 15%,
+      5% 0%,
+      15% 5%,
+      30% 0%,
+      40% 10%,
+      55% 0%,
+      65% 8%,
+      80% 0%,
+      90% 6%,
+      100% 0%,
+      100% 100%,
+      85% 95%,
+      70% 100%,
+      55% 92%,
+      40% 100%,
+      25% 95%,
+      10% 100%,
+      0% 90%
+    );
+    z-index: -1;
+    transform: rotate(-1.5deg);
+    pointer-events: none;
+  }
+
+  /* Bloco-pôster com rasgo — fundo laranja + bordas creme (usa torn-bg.svg) */
+  .poster-block {
+    position: relative;
+    background: var(--color-orange);
+  }
+  .poster-block::before,
+  .poster-block::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: var(--color-paper-highlight);
+    mask-image: url("/hero/torn-bg.svg");
+    mask-size: cover;
+    mask-repeat: no-repeat;
+    pointer-events: none;
+  }
+  .poster-block::before {
+    top: -30px;
+    mask-position: top;
+  }
+  .poster-block::after {
+    bottom: -30px;
+    mask-position: bottom;
+    transform: rotate(180deg);
+  }
+
+  /* Recorte estilo collage — sombra + rotação sutil */
+  .cutout {
+    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.18);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+  }
+  .cutout:hover {
+    transform: translateY(-4px) rotate(0.5deg);
+    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.22);
+  }
+
+  /* Camada parallax — CSS scroll-driven */
+  .parallax-layer {
+    will-change: transform;
+    animation: parallaxMove linear;
+    animation-timeline: scroll(root);
+    animation-range: 0 100vh;
+  }
+  @keyframes parallaxMove {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(0, var(--parallax-depth, 20px), 0); }
+  }
+
+  /* Fita adesiva / tape — para collage */
+  .tape-top {
+    position: relative;
+  }
+  .tape-top::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    width: 60px;
+    height: 24px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.4), rgba(255,255,255,0.1));
+    border-radius: 2px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Tape diagonal (canto) */
+  .tape-corner {
+    position: relative;
+  }
+  .tape-corner::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, transparent 50%, rgba(255,255,255,0.25) 50%);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Rabisco / underline hand-drawn */
+  .scribble-underline {
+    position: relative;
+  }
+  .scribble-underline::after {
+    content: "";
+    position: absolute;
+    bottom: 0.15em;
+    left: 0;
+    right: 0;
+    height: 0.18em;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20'%3E%3Cpath fill='none' stroke='%23d6336c' stroke-width='2' stroke-linecap='round' d='M0,10 Q25,5 50,12 Q75,18 100,10 Q125,5 150,12 Q175,18 200,10'/%3E%3C/svg%3E");
+    background-size: 200px 20px;
+    background-repeat: repeat-x;
+    background-position: 0 center;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  /* Carimbo / stamp effect */
+  .stamp {
+    position: relative;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+  }
+  .stamp::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  /* --- Gradientes Expressivos --- */
+
+  /* Gradient mesh orgânico — fundo hero/sections */
+  .bg-mesh {
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 30%, rgba(201, 162, 39, 0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 70%, rgba(214, 51, 108, 0.14) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 50% at 50% 50%, rgba(164, 198, 57, 0.1) 0%, transparent 50%),
+      var(--color-paper);
+  }
+
+  /* Gradient de vinil / disco */
+  .bg-vinyl {
+    background:
+      repeating-conic-gradient(
+        from 0deg,
+        var(--color-black) 0deg,
+        var(--color-black) 1.5deg,
+        var(--color-ink) 1.5deg,
+        var(--color-ink) 3deg
+      );
+    border-radius: 50%;
+  }
+
+  /* Gradient radial spotlight — para fotos */
+  .bg-spotlight {
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(26, 26, 26, 0.6) 100%);
+  }
+
+  /* Grade de fundo (referência ao "projeto/construção") */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(26, 26, 26, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(26, 26, 26, 0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  /* Brilho radial para o hero */
+  .bg-glow {
+    background: radial-gradient(
+      circle at center,
+      rgba(232, 102, 42, 0.18) 0%,
+      rgba(201, 88, 54, 0.08) 40%,
+      transparent 70%
+    );
+  }
+
+  /* Máscara que esmaece a grade nas bordas */
+  .mask-fade {
+    -webkit-mask-image: radial-gradient(
+      ellipse at center,
+      black 30%,
+      transparent 75%
+    );
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+
+  /* --- Animações de Entrada / Scroll --- */
+
+  /* Fade up escalonado */
+  .animate-fade-up {
+    animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+  }
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Fade in simples */
+  .animate-fade-in {
+    animation: fadeIn 0.6s ease-out forwards;
+    opacity: 0;
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  /* Slide in from left */
+  .animate-slide-left {
+    animation: slideLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+  }
+  @keyframes slideLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Slide in from right */
+  .animate-slide-right {
+    animation: slideRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+  }
+  @keyframes slideRight {
+    from {
+      opacity: 0;
+      transform: translateX(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Scale in (pop) */
+  .animate-pop {
+    animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    opacity: 0;
+  }
+  @keyframes popIn {
+    from {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Flutuação suave */
+  .float-gentle {
+    animation: floatGentle 6s ease-in-out infinite;
+  }
+  @keyframes floatGentle {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-8px) rotate(0.5deg); }
+    50% { transform: translateY(0) rotate(0deg); }
+    75% { transform: translateY(6px) rotate(-0.5deg); }
+  }
+
+  /* Stagger delay utilities */
+  .delay-1 { animation-delay: 100ms; }
+  .delay-2 { animation-delay: 200ms; }
+  .delay-3 { animation-delay: 300ms; }
+  .delay-4 { animation-delay: 400ms; }
+  .delay-5 { animation-delay: 500ms; }
+  .delay-6 { animation-delay: 600ms; }
+  .delay-7 { animation-delay: 700ms; }
+  .delay-8 { animation-delay: 800ms; }
+
+  /* --- Scroll-driven animations (CSS nativo) --- */
+  .scroll-fade-up {
+    animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+
+  .scroll-slide-left {
+    animation: slideLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+
+  .scroll-slide-right {
+    animation: slideRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+
+  .scroll-scale {
+    animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+
+  /* --- Utilitários de Layout Collage --- */
+
+  /* Container principal — max-width generoso */
+  .container-collage {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 72rem; /* 1152px */
+    padding-inline: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  /* Grid assimétrico para collage */
+  .grid-collage {
+    display: grid;
+    gap: clamp(1rem, 2.5vw, 2rem);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 768px) {
+    .grid-collage {
+      grid-template-columns: repeat(12, 1fr);
+    }
+  }
+
+  /* Overlap negativo — elementos se sobrepõem */
+  .overlap-negative {
+    margin-top: clamp(-2rem, -5vw, -4rem);
+    z-index: var(--z-content);
+  }
+
+  /* Foto estilo polaroid / instantânea */
+  .photo-polaroid {
+    position: relative;
+    background: var(--color-white);
+    padding: clamp(0.75rem, 1.5vw, 1rem) clamp(0.75rem, 1.5vw, 1rem) clamp(2rem, 4vw, 3rem);
+    box-shadow: var(--shadow-paper-lg);
+    transform: rotate(var(--rotate, -2deg));
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+  }
+  .photo-polaroid:hover {
+    transform: rotate(var(--rotate-hover, 0deg)) scale(1.02);
+    box-shadow: var(--shadow-lifted);
+    z-index: var(--z-sticky);
+  }
+
+  /* Legenda polaroid */
+  .polaroid-caption {
+    font-family: var(--font-handwritten);
+    font-size: var(--text-body-sm);
+    color: var(--color-ink-soft);
+    text-align: center;
+    margin-top: 0.5rem;
+    line-height: 1.4;
+  }
+
+  /* Elemento flutuante / decorativo - rotação aleatória */
+  .rotate-random {
+    transform: rotate(var(--angle, -3deg));
+  }
+
+  /* --- Estados Interativos --- */
+
+  /* Hover lift — para cards, botões, fotos */
+  .hover-lift {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lifted);
+  }
+
+  /* Hover glow colorido */
+  .hover-glow-mustard:hover {
+    box-shadow: var(--shadow-glow-mustard);
+  }
+  .hover-glow-magenta:hover {
+    box-shadow: var(--shadow-glow-magenta);
+  }
+  .hover-glow-terracotta:hover {
+    box-shadow: var(--shadow-glow-terracotta);
+  }
+
+  /* Botão estilo collage — fita, carimbo, recorte */
+  .btn-collage {
+    position: relative;
+    font-family: var(--font-condensed);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.875rem 2rem;
+    border: 2px solid currentColor;
+    border-radius: var(--radius-poster);
+    background: var(--color-paper);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn-collage:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px -4px rgba(26, 26, 26, 0.15);
+  }
+  .btn-collage:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* Botão primário — terracota */
+  .btn-primary {
+    color: var(--color-terracotta);
+    border-color: var(--color-terracotta);
+    border-radius: var(--radius-poster);
+  }
+  .btn-primary:hover {
+    background: var(--color-terracotta);
+    color: var(--color-white);
+  }
+
+  /* Botão secundário — magenta */
+  .btn-secondary {
+    color: var(--color-magenta);
+    border-color: var(--color-magenta);
+    border-radius: var(--radius-poster);
+  }
+  .btn-secondary:hover {
+    background: var(--color-magenta);
+    color: var(--color-white);
+  }
+
+  /* Botão pôster — tinta sobre papel */
+  .btn-poster {
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    border-radius: var(--radius-poster);
+  }
+  .btn-poster:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* Botão pôster outline — papel sobre tinta */
+  .btn-poster-outline {
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+    background: var(--color-paper);
+    border-radius: var(--radius-poster);
+  }
+  .btn-poster-outline:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* Botão outline — mostarda */
+  .btn-accent {
+    color: var(--color-mustard);
+    border-color: var(--color-mustard);
+  }
+  .btn-accent:hover {
+    background: var(--color-mustard);
+    color: var(--color-ink);
+  }
+
+  /* Botão ghost */
+  .btn-ghost {
+    color: var(--color-ink-soft);
+    border-color: transparent;
+    background: transparent;
+    padding: 0.75rem 1.5rem;
+  }
+  .btn-ghost:hover {
+    color: var(--color-ink);
+    background: var(--color-paper-darker);
+  }
+
+  /* --- Badge / Tag estilo collage --- */
+  .badge-collage {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-condensed);
+    font-size: var(--text-micro);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.375rem 1rem;
+    border: 1.5px solid currentColor;
+    border-radius: var(--radius-pill);
+    background: var(--color-paper);
+    white-space: nowrap;
+  }
+
+  /* --- Card estilo collage --- */
+  .card-collage {
+    position: relative;
+    background: var(--color-paper);
+    border: 1.5px solid var(--color-line);
+    border-radius: var(--radius-organic);
+    box-shadow: var(--shadow-paper);
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+  }
+  .card-collage:hover {
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-paper-lg);
+    transform: translateY(-2px);
+  }
+
+  /* Card com fita adesiva no topo */
+  .card-taped {
+    position: relative;
+  }
+  .card-taped::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    width: 60px;
+    height: 24px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.4), rgba(255,255,255,0.1));
+    border-radius: 2px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* --- Input estilo collage --- */
+  .input-collage {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    color: var(--color-ink);
+    background: var(--color-white);
+    border: 1.5px solid var(--color-line);
+    border-radius: var(--radius-organic);
+    padding: 0.875rem 1.25rem;
+    transition: all 0.2s ease;
+  }
+  .input-collage::placeholder {
+    color: var(--color-ink-muted);
+    font-family: var(--font-handwritten);
+  }
+  .input-collage:focus {
+    outline: none;
+    border-color: var(--color-magenta);
+    box-shadow: 0 0 0 4px rgba(214, 51, 108, 0.15);
+  }
+  .input-collage:hover:not(:focus) {
+    border-color: var(--color-line-strong);
+  }
+
+  /* Label estilo manuscrito */
+  .label-handwritten {
+    display: block;
+    font-family: var(--font-handwritten);
+    font-size: var(--text-body-sm);
+    color: var(--color-ink-soft);
+    margin-bottom: 0.5rem;
+  }
+
+  /* --- Divisórias decorativas --- */
+  .divider-collage {
+    position: relative;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-line), transparent);
+    border: none;
+    margin: 2rem 0;
+  }
+  .divider-collage::before {
+    content: "✂";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1rem;
+    color: var(--color-magenta);
+    background: var(--color-paper);
+    padding: 0 0.75rem;
+  }
+
+  /* Divisória com linha pontilhada */
+  .divider-dashed {
+    border: none;
+    border-top: 2px dashed var(--color-line);
+    margin: 2rem 0;
+    position: relative;
+  }
+  .divider-dashed::after {
+    content: "☙";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.25rem;
+    color: var(--color-mustard);
+    background: var(--color-paper);
+    padding: 0 1rem;
+  }
 }
 
-/* Brilho radial para o hero */
-@utility bg-glow {
-  background: radial-gradient(
-    circle at center,
-    rgba(232, 102, 42, 0.35) 0%,
-    rgba(201, 88, 54, 0.15) 40%,
-    transparent 70%
-  );
+/* ============================================================
+   COMPONENTES ESPECÍFICOS — CLASSES PRONTAS
+   ============================================================ */
+
+/* Header sticky com blur papel */
+.header-collage {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: rgba(253, 248, 240, 0.88);
+  backdrop-filter: blur(20px) saturate(150%);
+  border-bottom: 1px solid var(--color-line);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.header-collage.scrolled {
+  box-shadow: var(--shadow-paper);
+  border-color: var(--color-line-strong);
 }
 
-/* Máscara que esmaece a grade nas bordas */
-@utility mask-fade {
-  -webkit-mask-image: radial-gradient(
-    ellipse at center,
-    black 30%,
-    transparent 75%
-  );
-  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+/* Footer escuro — mantido */
+.footer-collage {
+  background: var(--color-footer-bg);
+  border-top: 1px solid var(--color-footer-border);
+  color: var(--color-footer-text);
+}
+
+/* Hero section com mesh gradient */
+.hero-collage {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  background: var(--color-paper);
+  overflow: hidden;
+}
+.hero-collage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 100% 80% at 10% 20%, rgba(201, 162, 39, 0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 100% at 90% 80%, rgba(214, 51, 108, 0.09) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 60% at 50% 50%, rgba(164, 198, 57, 0.07) 0%, transparent 45%);
+  pointer-events: none;
+  z-index: var(--z-bg);
+}
+.hero-collage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 300px 300px;
+  pointer-events: none;
+  z-index: var(--z-bg);
+}
+
+/* Section base */
+.section-collage {
+  position: relative;
+  padding-block: var(--space-section);
+  border-top: 1px solid var(--color-line);
+}
+.section-collage:first-of-type {
+  border-top: none;
+}
+.section-collage--alt {
+  background: var(--color-paper-dark);
+}
+
+/* Grid de stats */
+.stats-grid {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--color-line);
+  padding-top: 1.5rem;
+}
+@media (max-width: 640px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+}
+
+/* ============================================================
+   PRINT STYLES
+   ============================================================ */
+@media print {
+  .no-print { display: none !important; }
+  body { background: white !important; color: black !important; }
+  .header-collage, .footer-collage { display: none !important; }
+  a { text-decoration: none; color: black; }
 }
