@@ -690,6 +690,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
+    gap: 0.5rem;
     padding: 0.85rem 1.15rem 1.9rem;
     background: url("/hero/v2/header-cream.svg") top / 100% 100% no-repeat;
   }
@@ -697,7 +698,50 @@
   .hero-collage__logo {
     position: static;
     transform: none;
-    width: 52%;
+    width: 45%;
+    flex-shrink: 0;
+  }
+  
+  /* CTA reduzido no header mobile — só "Começar agora" */
+  .hero-collage__actions {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+  
+  .hero-collage__header-cta {
+    position: static;
+    transform: none;
+    font-size: 0.7rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 9999px;
+    background: var(--color-magenta);
+    color: #fff;
+    border: 1px solid var(--color-magenta);
+    white-space: nowrap;
+    line-height: 1;
+    text-decoration: none;
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  
+  .hero-collage__header-cta:hover,
+  .hero-collage__header-cta:focus-visible {
+    background: var(--color-magenta-deep);
+    border-color: var(--color-magenta-deep);
+  }
+  
+  .hero-collage__header-cta::after {
+    display: none;
+  }
+  
+  /* Esconder o login (ícone de lock) no mobile header */
+  .hero-collage__header-login {
+    display: none;
   }
   
   .hero-collage__menu-btn {
@@ -706,6 +750,8 @@
     flex: none;
     margin-top: 0.35rem;
     background: rgba(255, 248, 242, 0.85);
+    width: 2.2rem;
+    height: 2.2rem;
   }
   
   /* Hide all collage layers except megaphone */
