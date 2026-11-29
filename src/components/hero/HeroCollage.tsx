@@ -20,6 +20,30 @@ export default function HeroCollage() {
     return () => mediaQuery.removeEventListener("change", handler);
   }, []);
 
+  // Scroll-driven parallax: update --scroll-y CSS custom property
+  useEffect(() => {
+    if (reduceMotion) return;
+    const container = containerRef.current;
+    if (!container) return;
+
+    const onScroll = () => {
+      const rect = container.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+      // Progress: 0 when bottom of hero at top of viewport, 1 when top of hero at bottom of viewport
+      const progress = Math.max(0, Math.min(1, 1 - rect.top / (rect.height + viewportHeight)));
+      container.style.setProperty("--scroll-y", progress.toString());
+    };
+
+    // Initial set
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [reduceMotion]);
+
   const parallaxStyle = (depth: number): React.CSSProperties => {
     if (reduceMotion) return {};
     return {

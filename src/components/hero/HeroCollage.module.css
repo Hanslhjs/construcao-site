@@ -23,13 +23,10 @@
   object-fit: cover;
 }
 
-/* Wrapper da colagem (lado direito) */
+/* Wrapper da colagem - ocupa 100% para coordenadas corretas */
 .collageWrapper {
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 60%;
-  height: 100%;
+  inset: 0;
   z-index: 1;
   pointer-events: none;
 }
@@ -38,6 +35,7 @@
 .layer {
   position: absolute;
   transform-origin: center center;
+  will-change: transform;
 }
 
 .collageImg {
@@ -48,6 +46,7 @@
 }
 
 /* Posicionamento baseado no SVG original (percentuais do container 1440x923) */
+/* z-index: 1=fundo, 5=meio, 10=frente */
 
 /* Megafone: x=36.6%, y=9.4%, w=20.9%, rot=-3.56deg */
 .megaphone {
@@ -56,6 +55,7 @@
   width: 20.9%;
   aspect-ratio: 647 / 585;
   transform: rotate(-3.56deg);
+  z-index: 5;
 }
 
 /* Fita musical vertical: x=-2.5%, y=9.75%, w=17.4%, rot=+1.03deg */
@@ -65,6 +65,7 @@
   width: 17.4%;
   aspect-ratio: 246 / 599;
   transform: rotate(1.03deg);
+  z-index: 3;
 }
 
 /* Partitura: x=81.5%, y=0%, w=27.1%, rot=+21.53deg */
@@ -74,6 +75,7 @@
   width: 27.1%;
   aspect-ratio: 322 / 285;
   transform: rotate(21.53deg);
+  z-index: 4;
 }
 
 /* Retrato sépia: x≈64.9%, y=3.6%, w≈31.9%, rot≈-11.3deg (matrix) */
@@ -83,6 +85,7 @@
   width: 31.9%;
   aspect-ratio: 493 / 713;
   transform: rotate(-11.3deg);
+  z-index: 2;
 }
 
 /* Vinil: x=70.5%, y=37.3%, w=34%, rot=0 */
@@ -91,6 +94,7 @@
   top: 37.3%;
   width: 34%;
   aspect-ratio: 1 / 1;
+  z-index: 6;
 }
 
 /* Retrato principal: x=47.8%, y=13.5%, w=41.9% */
@@ -99,6 +103,7 @@
   top: 13.5%;
   width: 41.9%;
   aspect-ratio: 796 / 750;
+  z-index: 8;
 }
 
 /* Papel branco rasgado: x=55.3%, y=37.7%, w=50.9%, rot=+17.03deg */
@@ -109,6 +114,7 @@
   aspect-ratio: 1200 / 765;
   transform: rotate(17.03deg);
   opacity: 0.6;
+  z-index: 7;
 }
 
 /* Conteúdo textual (esquerda - 40%) */
@@ -283,8 +289,6 @@
   }
 
   .collageWrapper {
-    width: 100%;
-    right: 0;
     opacity: 0.7;
   }
 
@@ -332,11 +336,10 @@
   }
 
   .collageWrapper {
-    position: relative;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    margin-top: -1px;
+    position: absolute;
+    inset: 0;
+    height: 40vh;
+    min-height: 280px;
     opacity: 1;
     pointer-events: none;
   }
@@ -345,7 +348,9 @@
     position: relative;
     left: 0;
     right: 0;
+    top: auto;
     bottom: 0;
+    transform: none;
     width: 100%;
     max-width: none;
     padding: 2rem 1.25rem;
@@ -432,7 +437,7 @@
     color: var(--color-paper);
   }
 
-  /* Colagem mobile simplificada */
+  /* Colagem mobile simplificada - posicionada no topo do hero */
   .megaphone {
     width: 18%;
     left: 5%;
