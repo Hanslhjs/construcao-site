@@ -27,7 +27,20 @@
 - **Auth**: NextAuth v5 (credentials, JWT, middleware)
 - **Validação**: Zod 4 (schema-first, inferência TS)
 - **Ícones**: Lucide React
-- **Deploy**: Vercel
+- **Deploy**: GitHub Pages (landing estática) + Vercel (app completa)
+
+---
+
+## 🚀 Deploy no GitHub Pages
+
+A landing page é publicada automaticamente no GitHub Pages a cada push na `main`, via GitHub Actions (`.github/workflows/pages.yml`).
+
+- **URL**: https://hanslhjs.github.io/construcao-site/
+- O build roda com `GITHUB_PAGES=true`, gerando um export estático em `out/`.
+- Como o Pages serve em subpath (`/construcao-site/`), o script `scripts/prefix-pages-assets.mjs` ajusta os assets de `public/` e os `url()` do CSS com o `basePath`.
+- Para ativar: em **Settings → Pages**, selecione **Source: GitHub Actions** (o workflow também tenta habilitar automaticamente).
+
+> ⚠️ No modo estático funcionam apenas páginas sem servidor. Rotas com banco/auth (`/enviar`, `/login`, etc.) precisam de deploy com servidor (ex.: Vercel).
 
 ---
 
