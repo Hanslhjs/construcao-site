@@ -186,6 +186,61 @@ export default function HeroCollage() {
         className="hero-collage"
         aria-labelledby="hero-title"
       >
+        {/* Header: sobreposto ao hero no desktop/tablet, separado acima
+            do hero no mobile. */}
+        <header className="hero-collage__header">
+          <Link
+            href="/"
+            className="hero-collage__logo"
+            aria-label="Grêmio Construção — Página inicial"
+          >
+            <Image
+              src="/hero/v2/logo.svg"
+              alt="Grêmio Construção"
+              width={271}
+              height={112}
+              className="hero-collage__logo-img"
+              priority
+            />
+          </Link>
+
+          <nav className="hero-collage__nav" aria-label="Navegação principal">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="hero-collage__nav-link"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="hero-collage__actions">
+            <Link href="/enviar" className="hero-collage__header-cta">
+              Começar agora
+            </Link>
+            <Link
+              href="/login"
+              className="hero-collage__header-login"
+              aria-label="Área do Grêmio"
+            >
+              <Lock className="hero-collage__lock" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <button
+            type="button"
+            className="hero-collage__menu-btn"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Abrir menu"
+            aria-expanded={menuOpen}
+            aria-controls="hero-mobile-menu"
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </header>
+
         <div className="hero-collage__stage">
           {/* Parte visual: fundo + camadas da colagem. Fica num wrapper
               próprio para que no tablet a colagem mantenha sua proporção
@@ -212,60 +267,6 @@ export default function HeroCollage() {
               ))}
             </div>
           </div>
-
-          {/* Header integrado — a colagem sobe por trás dele */}
-          <header className="hero-collage__header">
-            <Link
-              href="/"
-              className="hero-collage__logo"
-              aria-label="Grêmio Construção — Página inicial"
-            >
-              <Image
-                src="/hero/v2/logo.svg"
-                alt="Grêmio Construção"
-                width={271}
-                height={112}
-                className="hero-collage__logo-img"
-                priority
-              />
-            </Link>
-
-            <nav className="hero-collage__nav" aria-label="Navegação principal">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="hero-collage__nav-link"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="hero-collage__actions">
-              <Link href="/enviar" className="hero-collage__header-cta">
-                Começar agora
-              </Link>
-              <Link
-                href="/login"
-                className="hero-collage__header-login"
-                aria-label="Área do Grêmio"
-              >
-                <Lock className="hero-collage__lock" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <button
-              type="button"
-              className="hero-collage__menu-btn"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Abrir menu"
-              aria-expanded={menuOpen}
-              aria-controls="hero-mobile-menu"
-            >
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </header>
 
           {/* Conteúdo textual — dentro do stage para que no celular
               título, subtítulo e CTA permaneçam dentro do hero. */}

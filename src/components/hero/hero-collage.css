@@ -688,17 +688,25 @@
    Fase 4:3 com colagem simplificada; header creme por cima.
    ============================================================ */
 @media (max-width: 640px) {
-  /* No celular o hero vira um bloco único: colagem, header e texto
-     (título, subtítulo e CTA) dentro do mesmo stage. */
+  /* Mobile: header acima do hero (fluxo normal, não sobreposto),
+     fundo do hero visível, colagem e conteúdo dentro do stage. */
+  .hero-collage {
+    position: relative;
+    min-height: auto;
+    overflow: visible;
+  }
+  
   .hero-collage__stage {
+    position: relative;
     background: var(--color-paper);
   }
   
   .hero-collage__visual {
-    position: absolute;
-    inset: 0;
-    aspect-ratio: auto;
-    background: var(--color-paper);
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: url("/hero/v2/hero-bg.svg") center / 100% 100% no-repeat;
   }
   
   .hero-collage__bg {
@@ -713,6 +721,7 @@
     justify-content: space-between;
     padding: 0.85rem 1.15rem 1.9rem;
     background: url("/hero/v2/header-cream.svg") top / 100% 100% no-repeat;
+    z-index: 50;
   }
   
   .hero-collage__logo {
