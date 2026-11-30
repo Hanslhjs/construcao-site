@@ -275,12 +275,12 @@ export default function Home() {
         {/* ================= STATS BAR ================= */}
         <section className="bg-orange border-y border-line py-8" aria-labelledby="stats-heading">
           <Container>
-            <dl className="stats-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+            <dl className="stats-grid">
               <div className="text-center">
                 <dt className="font-display text-3xl sm:text-4xl font-normal text-paper">Anônimo</dt>
                 <dd className="mt-1 text-sm leading-snug text-paper/70 font-body">ou identificado, você escolhe</dd>
               </div>
-              <div className="text-center border-x border-line">
+              <div className="text-center border-y sm:border-y-0 sm:border-x border-line">
                 <dt className="font-display text-3xl sm:text-4xl font-normal text-paper">5 tipos</dt>
                 <dd className="mt-1 text-sm leading-snug text-paper/70 font-body">de manifestação</dd>
               </div>
