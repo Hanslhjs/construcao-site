@@ -5,6 +5,7 @@ import {
   Bebas_Neue,
   Caveat,
   DM_Sans,
+  Inter_Tight,
 } from "next/font/google";
 import "./globals.css";
 import "../components/hero/hero-collage.css";
@@ -37,12 +38,20 @@ const caveat = Caveat({
   weight: ["400", "500", "600", "700"],
 });
 
-// Archivo Black — headline pesada do hero (o SVG usa um grotesco bold)
+// Archivo Black — headline pesada do hero (desktop)
 const archivoBlack = Archivo_Black({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-heavy",
   weight: "400",
+});
+
+// Inter Tight — headline do hero mobile (arte 700x633: 600, 71.5px)
+const interTight = Inter_Tight({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-tight",
+  weight: ["600"],
 });
 
 export const metadata: Metadata = {
@@ -68,7 +77,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${abrilFatface.variable} ${bebasNeue.variable} ${dmSans.variable} ${caveat.variable} ${archivoBlack.variable}`}
+      className={`${abrilFatface.variable} ${bebasNeue.variable} ${dmSans.variable} ${caveat.variable} ${archivoBlack.variable} ${interTight.variable}`}
     >
       <body className="min-h-dvh bg-paper font-body text-ink antialiased">
         {children}

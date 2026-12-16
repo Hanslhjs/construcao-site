@@ -26,7 +26,7 @@ const layers = [
     src: "/hero/v2/image1.webp",
     w: 246,
     h: 599,
-    sizes: "(max-width: 640px) 20vw, 18vw",
+    sizes: "(max-width: 700px) 20vw, 18vw",
     priority: false,
   },
   {
@@ -34,7 +34,7 @@ const layers = [
     src: "/hero/v2/image0.webp",
     w: 647,
     h: 585,
-    sizes: "(max-width: 640px) 40vw, 22vw",
+    sizes: "(max-width: 700px) 40vw, 22vw",
     priority: true,
   },
   {
@@ -42,7 +42,7 @@ const layers = [
     src: "/hero/v2/image3.webp",
     w: 322,
     h: 285,
-    sizes: "(max-width: 640px) 45vw, 28vw",
+    sizes: "(max-width: 700px) 45vw, 28vw",
     priority: false,
   },
   {
@@ -58,7 +58,7 @@ const layers = [
     src: "/hero/v2/image5.webp",
     w: 617,
     h: 343,
-    sizes: "(max-width: 640px) 55vw, 35vw",
+    sizes: "(max-width: 700px) 55vw, 35vw",
     priority: false,
   },
   {
@@ -66,7 +66,7 @@ const layers = [
     src: "/hero/v2/image6.webp",
     w: 804,
     h: 757,
-    sizes: "(max-width: 640px) 75vw, 43vw",
+    sizes: "(max-width: 700px) 75vw, 43vw",
     priority: true,
   },
   {
@@ -74,7 +74,7 @@ const layers = [
     src: "/hero/v2/image7.webp",
     w: 756,
     h: 575,
-    sizes: "(max-width: 640px) 110vw, 54vw",
+    sizes: "(max-width: 700px) 110vw, 54vw",
     priority: false,
   },
 ] as const;
@@ -321,7 +321,7 @@ export default function HeroCollage() {
             height={585}
             className="hero-mobile-menu__megaphone"
             aria-hidden="true"
-            sizes="(max-width: 640px) 40vw"
+            sizes="(max-width: 700px) 40vw"
             priority={false}
           />
           <div className="hero-mobile-menu__top">
