@@ -871,22 +871,31 @@
     white-space: nowrap;
   }
 
-  /* "Constrói" no mock usa DM Sans regular (70px) em terracota, sobre a
-     faixa de papel. A caixa de texto mede 275.8px de avanço; começando
-     em x≈314.3 a tinta cai em x 317..586, como no SVG. */
+  /* "Constrói" usa a mesma grotesca do título (Inter Tight 600, 70px) e
+     o efeito gravado/esculpido do desktop: gradiente recortado no texto
+     e sombras interna e projetada, escaladas com o palco (0.218cqw =
+     1px na arte de 700px). Sobre a faixa de papel. */
   .hero-collage__highlight {
     display: inline-block;
     margin-left: 0;
-    font-family: var(--font-body);
+    font-family: var(--font-tight), "Inter Tight", sans-serif;
     font-size: 10cqw; /* 70px */
-    font-weight: 400;
+    font-weight: 600;
     line-height: 1;
     letter-spacing: 0;
     color: #C95836;
-    background: none;
-    -webkit-background-clip: border-box;
-    background-clip: border-box;
-    text-shadow: none;
+    background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.15) 0%,
+      transparent 40%,
+      transparent 60%,
+      rgba(0, 0, 0, 0.15) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    text-shadow:
+      0.218cqw 0.218cqw 0 rgba(255, 255, 255, 0.3),
+      -0.218cqw -0.218cqw 0 rgba(0, 0, 0, 0.2),
+      0.436cqw 0.436cqw 0.872cqw rgba(0, 0, 0, 0.25);
     vertical-align: baseline;
   }
 

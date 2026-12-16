@@ -272,26 +272,6 @@ export default function Home() {
         {/* ================= HERO ================= */}
         <HeroCollage />
 
-        {/* ================= STATS BAR ================= */}
-        <section className="bg-orange border-y border-line py-8" aria-labelledby="stats-heading">
-          <Container>
-            <dl className="stats-grid">
-              <div className="text-center">
-                <dt className="font-display text-3xl sm:text-4xl font-normal text-paper">Anônimo</dt>
-                <dd className="mt-1 text-sm leading-snug text-paper/70 font-body">ou identificado, você escolhe</dd>
-              </div>
-              <div className="text-center border-y sm:border-y-0 sm:border-x border-line">
-                <dt className="font-display text-3xl sm:text-4xl font-normal text-paper">5 tipos</dt>
-                <dd className="mt-1 text-sm leading-snug text-paper/70 font-body">de manifestação</dd>
-              </div>
-              <div className="text-center">
-                <dt className="font-display text-3xl sm:text-4xl font-normal text-paper">Protocolo</dt>
-                <dd className="mt-1 text-sm leading-snug text-paper/70 font-body">para acompanhar tudo</dd>
-              </div>
-            </dl>
-          </Container>
-        </section>
-
         {/* ================= COMO FUNCIONA ================= */}
         <section
           id="como-funciona"
