@@ -40,6 +40,24 @@ const steps = [
   },
 ];
 
+const whatSendSteps = [
+  {
+    icon: ShieldCheck,
+    title: "Texto livre",
+    text: "Escreva o que quiser sobre qualquer assunto do Grêmio.",
+  },
+  {
+    icon: Send,
+    title: "Reclamação",
+    text: "Aponte algo que esteja errado e peça uma correção.",
+  },
+  {
+    icon: Search,
+    title: "Sugestão",
+    text: "Envie uma ideia para melhorar o Grêmio ou a escola.",
+  },
+];
+
 const categories = [
   {
     icon: Lightbulb,
