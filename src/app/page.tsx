@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import {
+  AlertCircle,
   ArrowRight,
   ArrowUpRight,
   Clock,
   FileText,
+  Lightbulb,
   Megaphone,
   MessageCircle,
   Search,
+  Sparkles,
   X,
 } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
@@ -33,20 +36,51 @@ const steps = [
   },
 ];
 
-const whatSendSteps = [
+// Tipos de manifestação alinhados ao enum `Manifestation.type`
+// (prisma/schema.prisma). O formulário em /enviar deve ler ?tipo= para
+// pré-selecionar a opção correspondente.
+const sendTypes = [
   {
-    title: "Texto livre",
-    text: "Escreva o que quiser sobre qualquer assunto do Grêmio, sem se prender a um formato.",
+    type: "SUGESTAO",
+    icon: Lightbulb,
+    title: "Sugestão",
+    text: "Uma melhoria para a escola ou para o Grêmio.",
+    color: "mustard",
+    cta: "Enviar sugestão",
   },
   {
+    type: "RECLAMACAO",
+    icon: AlertCircle,
     title: "Reclamação",
-    text: "Aponte algo que esteja errado, descreva o que aconteceu e peça uma correção.",
+    text: "Algo que precisa ser resolvido ou revisto.",
+    color: "magenta",
+    cta: "Enviar reclamação",
   },
   {
-    title: "Sugestão ou ideia",
-    text: "Envie uma proposta para melhorar o Grêmio, a escola ou a rotina de todo mundo.",
+    type: "IDEIA",
+    icon: Sparkles,
+    title: "Ideia",
+    text: "Uma proposta nova para movimentar a escola.",
+    color: "lime",
+    cta: "Enviar ideia",
   },
-];
+  {
+    type: "RELATO",
+    icon: MessageCircle,
+    title: "Relato",
+    text: "Um acontecimento que o Grêmio precisa saber.",
+    color: "blue",
+    cta: "Enviar relato",
+  },
+  {
+    type: "DEMANDA",
+    icon: Megaphone,
+    title: "Demanda",
+    text: "Uma necessidade coletiva da comunidade escolar.",
+    color: "terracotta",
+    cta: "Enviar demanda",
+  },
+] as const;
 
 const newsPlaceholders = [
   {
@@ -235,20 +269,58 @@ export default function Home() {
                 Todo tipo de voz tem espaço.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-ink/55 scroll-fade-up delay-2">
-                Não importa o formato. Escolha o caminho que combina com o que
-                você quer dizer — o Grêmio direciona o resto.
+                Escolha o tipo de manifestação que combina com o que você quer
+                dizer. Ao clicar, o formulário abre com essa opção já
+                selecionada — e o Grêmio direciona o resto.
               </p>
             </div>
 
-            <StepList items={whatSendSteps} />
+            <div className="type-grid scroll-fade-up">
+              {sendTypes.map(({ type, icon: Icon, title, text, color, cta }) => (
+                <Link
+                  key={type}
+                  href={`/enviar?tipo=${type}`}
+                  className="type-card group"
+                  style={
+                    { "--type-color": `var(--color-${color})` } as CSSProperties
+                  }
+                >
+                  <span className="type-card__icon" aria-hidden="true">
+                    <Icon className="h-6 w-6" />
+                  </span>
+                  <span className="type-card__body">
+                    <span className="type-card__title">{title}</span>
+                    <span className="type-card__text">{text}</span>
+                    <span className="type-card__cta">
+                      {cta}
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </span>
+                </Link>
+              ))}
 
-            <div className="mt-12 flex justify-center scroll-fade-up">
               <Link
                 href="/enviar"
-                className={buttonVariants({ variant: "primary", size: "lg" })}
+                className="type-card type-card--other group"
               >
-                Enviar manifestação
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <span className="type-card__icon" aria-hidden="true">
+                  <FileText className="h-6 w-6" />
+                </span>
+                <span className="type-card__body">
+                  <span className="type-card__title">
+                    Não sabe onde encaixar?
+                  </span>
+                  <span className="type-card__text">
+                    Envie mesmo assim. O Grêmio direciona sua mensagem.
+                  </span>
+                  <span className="type-card__cta">
+                    Abrir formulário
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </span>
               </Link>
             </div>
           </Container>
