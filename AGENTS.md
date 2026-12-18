@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ---
 
-## 📚 Regras do Projeto (Não Gerenciadas pelo Next.js)
+## Regras do Projeto (Não Gerenciadas pelo Next.js)
 
 ### Documentação Viva no Obsidian (Obrigatório)
 
@@ -59,6 +59,34 @@ D:\ObsidianProjets\Construcao\
 
 ---
 
+### Estado Atual do Projeto
+
+| Área | Estado |
+|------|--------|
+| Landing page collage (`/`) | Implementada |
+| Envio de manifestação (`/enviar`) | Implementado |
+| Acompanhamento por protocolo (`/acompanhar`) | Implementado |
+| Notícias (`/noticias`) + notícias na landing | Implementado |
+| Painel admin (`/admin`) | Implementado (login, visão geral, manifestações, notícias) |
+| Autenticação | JWT próprio (`jose`) + `bcryptjs` |
+| Upload de capa | Implementado em `storage/uploads/news/` |
+| Banco | SQLite local (`prisma/dev.db`) |
+| Deploy / GitHub Pages | Adiado (workflow desativado) |
+| Testes automatizados | Pendente |
+
+### Autenticação e Permissões
+
+- **Não usa NextAuth no fluxo atual** (a dependência segue instalada, mas não é usada). A autenticação é feita em `src/lib/auth.ts` com `jose`:
+  - token em cookie `auth-token` (`httpOnly`, `SameSite=Lax`, `Secure` em produção);
+  - validade de 8 horas;
+  - `issuer: gremio-construcao`, `audience: gremio-admin`;
+  - `JWT_SECRET` obrigatório e forte em produção.
+- Senhas com `bcrypt` (12 rounds) em `src/lib/password.ts`.
+- Rotas admin usam `requireAdmin()` e mapeiam erros para `401`/`403`.
+- **Alunos nunca logam** — enviam anônimo/identificado sem conta.
+- Apenas `ADMIN` acessa o painel atualmente. Não há middleware; a proteção é feita nas rotas de API e na tela `/admin`.
+- Rate limit em `src/lib/rate-limit.ts`: login 5/min, manifestações 10/min, upload 20/min (por IP, em memória).
+
 ### Convenções de Código (Resumo)
 
 | Regra | Detalhe |
@@ -68,62 +96,59 @@ D:\ObsidianProjets\Construcao\
 | **Componentes** | PascalCase, um por arquivo, `export function Nome()` |
 | **Props** | Interface `NomeProps` + function component tipado |
 | **Tailwind v4** | Tokens via `var(--token)` ou classes utilitárias; **sem** `tailwind.config.ts` |
-| **Server/Client** | Default = Server Component; `"use client"` só quando necessário (hooks, interatividade, Server Actions) |
+| **Server/Client** | Default = Server Component; `"use client"` só quando necessário (hooks, interatividade) |
 | **Strict TS** | `strict: true`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` |
-| **Server Actions** | `"use server"` no topo, validação Zod no boundary, retorno tipado `{ success } | { error }` |
-| **Prisma** | `import { prisma } from "@/lib/prisma"`; transações implícitas em actions |
-
----
+| **API** | Route Handlers em `src/app/api/**/route.ts`; validação manual + Prisma; respostas de erro padronizadas `{ error }` |
+| **Prisma** | `import { prisma } from "@/lib/prisma"`; transações em mudanças de status/resposta |
 
 ### Identidade Visual (Design System)
 
 - **Tokens**: `src/app/globals.css` → `@theme` (cores, fontes, espaçamento, sombras, raios, z-index)
 - **Utilitários collage**: `.grain`, `.halftone`, `.torn-paper*`, `.tape-*`, `.scribble-underline`, `.stamp`, `.polaroid-caption`
 - **Componentes base**: `.btn-collage`, `.badge-collage`, `.card-collage`, `.input-collage`, `.container-collage`, `.header-collage`, `.footer-collage`
-- **Animações**: CSS scroll-driven (`.animate-fade-up`, `.delay-*`, `.float-gentle`); Framer Motion só para micro-interações futuras
+- **Animações**: CSS scroll-driven (`.animate-fade-up`, `.delay-*`, `.float-gentle`)
 - **Footer**: **Sempre escuro** (`--color-footer-bg`) — não inverte com tema
+- **Sem emojis na interface** — usar ícones Lucide quando necessário
+- **Breakpoint principal**: `700px` para responsividade
+- **Hero**: CSS global `src/components/hero/hero-collage.css` (não usar CSS Modules — ver `03 - Design system.md`)
 
----
+### Upload e Armazenamento
 
-### Autenticação e Permissões
-
-- **NextAuth v5** (beta) — `credentials` provider, JWT session
-- **Middleware**: `src/middleware.ts` protege `/painel/*`
-- **Roles**: `ADMIN` (gerencia usuários) / `EDITOR` (manifestações + notícias)
-- **Alunos**: **Nunca logam** — enviam anônimo/identificado sem conta
-- **Seed admin**: `npx tsx scripts/seed-admin.ts` (uma vez no deploy)
-
----
+- Imagens enviadas pelo painel ficam em `storage/uploads/news/` (fora de `public/`).
+- Servidas por `src/app/uploads/news/[filename]/route.ts` em `/uploads/news/[filename]`.
+- Validação por **magic bytes** (JPEG, PNG, GIF, WebP, AVIF), limite de 5 MB.
+- Pasta `storage/uploads/` é gitignored.
 
 ### Variáveis de Ambiente (Nomes — Valores NUNCA no Código/Doc)
 
-| Chave | Finalidade |
-|-------|------------|
-| `DATABASE_URL` | Prisma (SQLite dev / MySQL prod) |
-| `NEXTAUTH_SECRET` | Assinatura JWT (`openssl rand -base64 32`) |
-| `NEXTAUTH_URL` | URL canônica (ex: `https://gremioconstrucao.com`) |
+| Chave | Obrigatória | Finalidade |
+|-------|-------------|------------|
+| `DATABASE_URL` | Sim | Prisma (SQLite local `file:./dev.db`; banco online no deploy) |
+| `JWT_SECRET` | Sim | Assinatura dos tokens JWT do painel (32+ caracteres) |
+| `NEXTAUTH_SECRET` | Não | Legado; não usado pela auth atual |
+| `NEXTAUTH_URL` | Não | Legado; não usado pela auth atual |
 
----
+> Template em `.env.example`. Nunca comite valores reais.
 
-### FreeLLMAPI (Router Local)
+### Configuração do Next.js
 
-- **Endpoint**: `http://127.0.0.1:3001/v1` (OpenAI-compatible)
-- **Modelo padrão OpenCode**: `freellmapi/auto`
-- **Auto-start**: Tarefa agendada "FreeLLMAPI Router" no logon Windows
-- **Launcher**: `C:\Users\HanZ\freellmapi\router-hidden.vbs` (janela oculta)
-- **Recuperação**: `Start-ScheduledTask -TaskName "FreeLLMAPI Router"`
+- `trailingSlash: true`
+- `cacheComponents: false` e `partialPrefetching: false`
+- `experimental.turbopackFileSystemCacheForDev: false` (evita bug de reload loop do Next 16.4 com abas abertas)
+- Headers de segurança em `next.config.ts` (`headers()`), aplicados quando há servidor Node
+- `output: "export"` e `basePath` só quando `GITHUB_PAGES=true` (desativado no momento)
 
----
+### Roadmap Atual
 
-### Próximas Features (Roadmap Atual)
+Concluído: landing, envio, acompanhamento, notícias, painel admin, auth JWT, upload seguro, headers e rate limits.
 
-1. `/enviar` — Formulário multi-tipo + Zod + Server Action + protocolo
-2. `/acompanhar` — Busca protocolo + timeline pública
-3. `/noticias` — Lista paginada + detalhe `[slug]`
-4. `/login` + NextAuth config + middleware
-5. `/painel/*` — Dashboard, manifestações, notícias, usuários
-6. Deploy Vercel + MySQL (Neon/PlanetScale)
-7. Testes (Vitest + Playwright) + CI/CD
+Próximos passos:
+
+1. Trocar o SQLite local por banco online gratuito e ajustar o deploy
+2. Storage externo para imagens em produção (filesystem serverless é efêmero)
+3. `authorId` dinâmico ao criar notícia (hoje fixo em `1`)
+4. Testes automatizados + CI
+5. Revisão de dependências legadas (`next-auth`, `zod`, `date-fns`)
 
 > Ver `02 - Roadmap.md` no vault para detalhes e checkboxes.
 
