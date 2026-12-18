@@ -4,7 +4,9 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = "file:./dev.db"
+  // Local: "file:./dev.db" (definido no .env)
+  // Produção: URL do banco online gratuito (ex.: TiDB/PlanetScale)
+  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -61,6 +63,8 @@ model News {
   excerpt     String
   content     String
   coverImage  String?  @map("cover_image")
+  category    String?  // Ex.: Grêmio | Escola | Avisos
+  linkUrl     String?  @map("link_url") // Link do botão "Saiba mais"
   published   Boolean  @default(false)
   authorId    Int      @map("author_id")
   author      User     @relation(fields: [authorId], references: [id])
