@@ -70,6 +70,7 @@ D:\ObsidianProjets\Construcao\
 | Painel admin (`/admin`) | Implementado (login, visão geral, manifestações, notícias) |
 | Autenticação | JWT próprio (`jose`) + `bcryptjs` |
 | Upload de capa | Implementado em `storage/uploads/news/` |
+| E-mails (Resend) | Implementado (opcional) — protocolo ao aluno + alerta admin |
 | Banco | SQLite local (`prisma/dev.db`) |
 | Deploy / GitHub Pages | Adiado (workflow desativado) |
 | Testes automatizados | Pendente |
@@ -119,12 +120,25 @@ D:\ObsidianProjets\Construcao\
 - Validação por **magic bytes** (JPEG, PNG, GIF, WebP, AVIF), limite de 5 MB.
 - Pasta `storage/uploads/` é gitignored.
 
+### E-mails Transacionais (Resend)
+
+- `src/lib/emails.ts`: templates HTML + texto puro (com escape de HTML) e envio via `resend`.
+- `POST /api/manifestations` agenda o envio com `after()` (após responder `201`); falhas são logadas (`[email] Falha...`) e nunca quebram a manifestação.
+- Dois e-mails opcionais:
+  - protocolo para o aluno — só quando `authorEmail` parece um e-mail válido (o campo aceita telefone);
+  - alerta de nova manifestação para `ADMIN_NOTIFICATION_EMAIL`.
+- Sem `RESEND_API_KEY`, nada é enviado. Padrão de remetente `Grêmio Construção <onboarding@resend.dev>` só entrega ao dono da conta Resend; para alunos, verificar domínio e definir `EMAIL_FROM`.
+
 ### Variáveis de Ambiente (Nomes — Valores NUNCA no Código/Doc)
 
 | Chave | Obrigatória | Finalidade |
 |-------|-------------|------------|
 | `DATABASE_URL` | Sim | Prisma (SQLite local `file:./dev.db`; banco online no deploy) |
 | `JWT_SECRET` | Sim | Assinatura dos tokens JWT do painel (32+ caracteres) |
+| `RESEND_API_KEY` | Não | Envio de e-mails (sem ela, e-mails desativados) |
+| `EMAIL_FROM` | Não | Remetente verificado no Resend (padrão `onboarding@resend.dev`) |
+| `ADMIN_NOTIFICATION_EMAIL` | Não | Alerta de nova manifestação (vazio desliga) |
+| `NEXT_PUBLIC_SITE_URL` | Não | URL pública usada nos links dos e-mails |
 | `NEXTAUTH_SECRET` | Não | Legado; não usado pela auth atual |
 | `NEXTAUTH_URL` | Não | Legado; não usado pela auth atual |
 
@@ -140,7 +154,7 @@ D:\ObsidianProjets\Construcao\
 
 ### Roadmap Atual
 
-Concluído: landing, envio, acompanhamento, notícias, painel admin, auth JWT, upload seguro, headers e rate limits.
+Concluído: landing, envio, acompanhamento, notícias, painel admin, auth JWT, upload seguro, headers, rate limits e e-mails de protocolo via Resend.
 
 Próximos passos:
 

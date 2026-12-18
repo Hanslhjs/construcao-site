@@ -25,6 +25,7 @@
 - **Banco (prod)**: MySQL/TiDB ou outro banco online gratuito (a definir no deploy)
 - **ORM**: Prisma 5.22
 - **Auth**: JWT próprio com `jose` + `bcryptjs` (cookie `auth-token` httpOnly)
+- **E-mails**: Resend (`resend` SDK) — opcional; envia protocolo ao aluno e alerta ao admin
 - **Validação**: manual nas rotas de API (Zod segue instalado, mas não é usado no fluxo atual)
 - **Ícones**: Lucide React
 - **Utilitários**: `clsx` + `tailwind-merge` (`cn()`)
@@ -39,6 +40,7 @@
 
 - **Landing page** (`/`) com hero collage, como funciona, categorias, notícias do banco e CTA.
 - **Enviar manifestação** (`/enviar`) com 5 tipos + "Não sei onde encaixar", nome/contato opcionais e protocolo gerado no envio.
+  - Se o contato informado for um e-mail válido, o protocolo também é enviado por e-mail (via Resend).
 - **Acompanhar protocolo** (`/acompanhar`) com busca pública, status e resposta do Grêmio sempre visível.
 - **Notícias** (`/noticias`) com lista de notícias publicadas, categoria, capa, data e botão "Saiba mais".
 
@@ -60,6 +62,20 @@
   - link interno (`/...`) abre na mesma aba;
   - sem link, abre o conteúdo em modal.
 - Links perigosos (`javascript:`, `data:`) são bloqueados.
+
+---
+
+## E-mails (Resend)
+
+O envio de e-mails é **opcional** e *best-effort* (templates em `src/lib/emails.ts`):
+
+- **Protocolo para o aluno**: enviado quando o contato informado parece um e-mail válido (o campo aceita e-mail ou telefone; telefones são ignorados).
+- **Alerta ao admin**: enviado para `ADMIN_NOTIFICATION_EMAIL`, se definido, com protocolo, tipo, título e identificação.
+- **Sem `RESEND_API_KEY`**: nada é enviado e o app funciona normalmente.
+- **Não bloqueia nem quebra o envio**: os e-mails rodam após a resposta HTTP (`after()` do Next.js); falhas são logadas (`[email] Falha...`) e nunca alteram o `201` da manifestação.
+- **Free tier do Resend**: 3.000 e-mails/mês (100/dia), suficiente para o volume esperado.
+
+> **Importante**: o remetente padrão `onboarding@resend.dev` só entrega para o e-mail dono da conta Resend. Para enviar o protocolo aos alunos, verifique um domínio no Resend (ex.: `naoresponda@seudominio.com`) e ajuste `EMAIL_FROM`.
 
 ---
 
@@ -145,6 +161,7 @@ construcao-site/
 │   │   └── ui/                # Button, Badge, Card, Input, Container
 │   └── lib/
 │       ├── auth.ts            # JWT (jose), cookie, requireAdmin
+│       ├── emails.ts          # E-mails via Resend (protocolo + alerta admin)
 │       ├── password.ts        # bcrypt hash/verify
 │       ├── rate-limit.ts      # Rate limit em memória
 │       ├── news.ts            # Normalização de links de notícia
@@ -177,6 +194,7 @@ npm install
 # 3. Variáveis de ambiente
 cp .env.example .env
 # Edite o .env e defina um JWT_SECRET forte
+# (opcional: RESEND_API_KEY para enviar o protocolo por e-mail)
 
 # 4. Banco de dados
 npx prisma generate
@@ -203,6 +221,10 @@ npm run dev
 |-------|-------------|---------|------------|
 | `DATABASE_URL` | Sim | `file:./dev.db` | Conexão Prisma (SQLite local) |
 | `JWT_SECRET` | Sim | 32+ caracteres aleatórios | Assinatura dos tokens do painel |
+| `RESEND_API_KEY` | Não | `re_...` | Envio de e-mails (sem ela, e-mails são desativados) |
+| `EMAIL_FROM` | Não | `Grêmio Construção <naoresponda@dominio>` | Remetente (padrão: `onboarding@resend.dev`, só entrega ao dono da conta) |
+| `ADMIN_NOTIFICATION_EMAIL` | Não | `gremio@escola.com` | Recebe alerta de nova manifestação (vazio = desligado) |
+| `NEXT_PUBLIC_SITE_URL` | Não | `http://localhost:3000` | URL usada nos links dos e-mails |
 | `NEXTAUTH_SECRET` | Não | — | Legado; não usado pela auth atual |
 | `NEXTAUTH_URL` | Não | `http://localhost:3000` | Legado; não usado pela auth atual |
 
@@ -267,7 +289,7 @@ O protocolo é **aleatório**, no formato `GC-2026-XXXXXX`:
 - **GitHub Pages**: desativado durante o desenvolvimento (`.github/workflows/pages.yml.disabled`). O app depende de servidor e banco.
 - **Vercel/Node**: recomendado para a versão completa.
 - **Banco**: usar um banco online gratuito (TiDB Cloud, PlanetScale, Neon etc.) e configurar `DATABASE_URL`.
-- **Variáveis no deploy**: `DATABASE_URL` e `JWT_SECRET` (forte).
+- **Variáveis no deploy**: `DATABASE_URL` e `JWT_SECRET` (forte); opcionalmente `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_NOTIFICATION_EMAIL` e `NEXT_PUBLIC_SITE_URL`.
 - **Migração**: `prisma migrate deploy` ou `prisma db push` no pipeline.
 
 > Antes de publicar, revise o `next.config.ts` (CSP/HSTS) e o armazenamento de imagens.

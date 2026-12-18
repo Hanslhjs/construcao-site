@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getClientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
+import { sendManifestationEmails } from '@/lib/emails';
 
 export async function POST(request: Request) {
   try {
@@ -73,6 +74,22 @@ export async function POST(request: Request) {
         authorEmail: authorEmail || null,
         status: 'RECEBIDA',
       },
+    });
+
+    // Envia e-mails de forma assíncrona, após responder ao aluno.
+    // Falhas de e-mail nunca quebram a criação da manifestação.
+    after(async () => {
+      try {
+        await sendManifestationEmails({
+          protocol,
+          type,
+          title,
+          authorName: manifestation.authorName,
+          authorEmail: manifestation.authorEmail,
+        });
+      } catch (error) {
+        console.error('Erro inesperado no envio de e-mails:', error);
+      }
     });
 
     return NextResponse.json({
