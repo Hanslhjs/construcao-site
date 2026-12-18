@@ -8,7 +8,7 @@ const links = [
   { href: "/noticias", label: "Notícias" },
   { href: "/acompanhar", label: "Acompanhar protocolo" },
   { href: "/enviar", label: "Enviar manifestação" },
-  { href: "/login", label: "Área do Grêmio" },
+  { href: "/admin", label: "Área do Grêmio" },
 ];
 
 const socialLinks = [

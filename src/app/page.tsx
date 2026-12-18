@@ -20,6 +20,7 @@ import { Container } from "@/components/ui/container";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import HeroCollage from "@/components/hero/HeroCollage";
+import { isExternalNewsLink, safeNewsLink } from "@/lib/news";
 
 const steps = [
   {
@@ -82,37 +83,33 @@ const sendTypes = [
   },
 ] as const;
 
-const newsPlaceholders = [
-  {
-    tag: "Grêmio",
-    icon: Megaphone,
-    title: "Assembleia geral: o que ficou decidido",
-    date: "Em breve",
-    excerpt:
-      "Resumo das pautas aprovadas, dos encaminhamentos e do que muda na prática.",
-    body: "A assembleia reuniu representantes de todas as turmas para votar as pautas do bimestre. Entre os pontos aprovados estão o calendário de eventos, a criação de um canal fixo de escuta e a formação de comissões para acompanhar as demandas mais recorrentes. O Grêmio publica em breve o registro completo da reunião, com prazos e responsáveis por cada encaminhamento.",
-  },
-  {
-    tag: "Escola",
-    icon: MessageCircle,
-    title: "Mutirão de melhorias nos espaços comuns",
-    date: "Em breve",
-    excerpt:
-      "Uma força-tarefa para recuperar pátios, murais e cantos esquecidos da escola.",
-    body: "A ideia do mutirão nasceu das manifestações enviadas por estudantes que pediam mais cuidado com os espaços de convivência. O plano prevê pintura dos murais, reparos nos bancos do pátio e um novo cantinho de leitura. As datas serão divulgadas aqui e nos avisos da escola, e qualquer turma pode se inscrever para participar.",
-  },
-  {
-    tag: "Avisos",
-    icon: FileText,
-    title: "Calendário de eventos do próximo bimestre",
-    date: "Em breve",
-    excerpt:
-      "Datas, inscrições e prazos reunidos em um só lugar para você não perder nada.",
-    body: "O calendário reúne as atividades culturais, esportivas e os encontros do Grêmio previstos para o próximo bimestre. Cada evento traz informações sobre inscrição, local e horário. O documento será atualizado sempre que houver mudança, e você também pode acompanhar os avisos pelo mural principal da escola.",
-  },
-];
+// Notícias agora vêm do banco (editáveis em /admin > Notícias).
+interface NewsItem {
+  id: number;
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  coverImage: string | null;
+  category: string | null;
+  linkUrl: string | null;
+  publishedAt: string | null;
+  createdAt: string;
+}
 
-type NewsItem = (typeof newsPlaceholders)[number];
+function formatNewsDate(dateStr: string) {
+  return new Date(dateStr).toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function newsBadgeVariant(category: string | null) {
+  if (category === "Escola") return "mustard" as const;
+  if (category === "Avisos") return "blue" as const;
+  return "terracotta" as const;
+}
 
 function StepList({ items }: { items: { title: string; text: string }[] }) {
   return (
@@ -143,46 +140,64 @@ function NewsCard({
   index: number;
   onOpen: (item: NewsItem) => void;
 }) {
-  const Icon = item.icon;
+  const tag = item.category?.trim() || "Notícia";
+  const link = safeNewsLink(item.linkUrl);
+  const external = link ? isExternalNewsLink(link) : false;
 
   return (
     <article className="news-card">
       <div className="news-card__thumb bg-halftone">
         <Badge
-          variant={
-            item.tag === "Grêmio"
-              ? "terracotta"
-              : item.tag === "Escola"
-                ? "mustard"
-                : "blue"
-          }
+          variant={newsBadgeVariant(item.category)}
           size="sm"
           className="news-card__tag"
         >
-          {item.tag}
+          {tag}
         </Badge>
-        <Icon className="news-card__icon" aria-hidden="true" />
+        {item.coverImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.coverImage}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : (
+          <FileText className="news-card__icon" aria-hidden="true" />
+        )}
         <span className="news-card__index" aria-hidden="true">
-          0{index + 1}
+          {String(index + 1).padStart(2, "0")}
         </span>
       </div>
 
       <div className="news-card__body">
         <p className="news-card__meta">
           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-          {item.date}
+          {formatNewsDate(item.publishedAt ?? item.createdAt)}
         </p>
         <h3 className="news-card__title">{item.title}</h3>
         <p className="news-card__excerpt">{item.excerpt}</p>
-        <button
-          type="button"
-          className="news-card__more"
-          onClick={() => onOpen(item)}
-          aria-label={`Ler mais: ${item.title}`}
-        >
-          Ler mais
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </button>
+        {link ? (
+          <a
+            href={link}
+            target={external ? "_blank" : undefined}
+            rel={external ? "noopener noreferrer" : undefined}
+            className="news-card__more"
+            aria-label={`Saiba mais: ${item.title}`}
+          >
+            Saiba mais
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        ) : (
+          <button
+            type="button"
+            className="news-card__more"
+            onClick={() => onOpen(item)}
+            aria-label={`Saiba mais: ${item.title}`}
+          >
+            Saiba mais
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
     </article>
   );
@@ -190,6 +205,36 @@ function NewsCard({
 
 export default function Home() {
   const [activeNews, setActiveNews] = useState<NewsItem | null>(null);
+  const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
+  const [newsLoading, setNewsLoading] = useState(true);
+  const [newsError, setNewsError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const res = await fetch("/api/news");
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Erro ao carregar notícias");
+        }
+        if (!cancelled) setNewsItems(Array.isArray(data) ? data : []);
+      } catch (err) {
+        if (!cancelled) {
+          setNewsError(
+            err instanceof Error ? err.message : "Erro ao carregar notícias"
+          );
+        }
+      } finally {
+        if (!cancelled) setNewsLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!activeNews) return;
@@ -351,16 +396,30 @@ export default function Home() {
               </Link>
             </div>
 
-            <div className="news-grid">
-              {newsPlaceholders.map((item, index) => (
-                <NewsCard
-                  key={item.title}
-                  item={item}
-                  index={index}
-                  onOpen={setActiveNews}
-                />
-              ))}
-            </div>
+            {newsLoading ? (
+              <div className="mt-8 rounded-2xl border border-line bg-paper-dark p-10 text-center text-sm text-ink-muted">
+                Carregando notícias...
+              </div>
+            ) : newsError ? (
+              <div className="mt-8 rounded-lg border border-terracotta/40 bg-terracotta/5 px-4 py-3 text-sm text-terracotta-deep">
+                {newsError}
+              </div>
+            ) : newsItems.length === 0 ? (
+              <div className="mt-8 rounded-2xl border border-line bg-paper-dark p-10 text-center text-sm text-ink-muted">
+                Nenhuma notícia publicada ainda.
+              </div>
+            ) : (
+              <div className="news-grid">
+                {newsItems.slice(0, 3).map((item, index) => (
+                  <NewsCard
+                    key={item.id}
+                    item={item}
+                    index={index}
+                    onOpen={setActiveNews}
+                  />
+                ))}
+              </div>
+            )}
           </Container>
         </section>
 
@@ -438,18 +497,23 @@ export default function Home() {
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            <Badge variant="terracotta" size="sm">
-              {activeNews.tag}
+            <Badge
+              variant={newsBadgeVariant(activeNews.category)}
+              size="sm"
+            >
+              {activeNews.category?.trim() || "Notícia"}
             </Badge>
             <h2 id="news-modal-title" className="news-modal__title">
               {activeNews.title}
             </h2>
             <p className="news-modal__meta">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              {activeNews.date}
+              {formatNewsDate(activeNews.publishedAt ?? activeNews.createdAt)}
             </p>
             <div className="news-modal__rule" aria-hidden="true" />
-            <p className="news-modal__text">{activeNews.body}</p>
+            <p className="news-modal__text whitespace-pre-wrap">
+              {activeNews.content}
+            </p>
 
             <button
               type="button"

@@ -221,7 +221,7 @@ export default function HeroCollage() {
               Começar agora
             </Link>
             <Link
-              href="/login"
+              href="/admin"
               className="hero-collage__header-login"
               aria-label="Área do Grêmio"
             >
@@ -379,7 +379,7 @@ export default function HeroCollage() {
                 Começar agora
               </Link>
               <Link
-                href="/login"
+                href="/admin"
                 className="hero-collage__btn hero-collage__btn--secondary"
                 onClick={() => setMenuOpen(false)}
               >

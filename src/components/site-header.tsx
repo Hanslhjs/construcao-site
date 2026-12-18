@@ -75,7 +75,7 @@ export function SiteHeader() {
             <span>Enviar</span>
           </Link>
           <Link
-            href="/login"
+            href="/admin"
             className="btn-secondary text-sm"
           >
             <Lock className="h-4 w-4" aria-hidden="true" />
@@ -124,7 +124,7 @@ export function SiteHeader() {
               <span>Enviar manifestação</span>
             </Link>
             <Link
-              href="/login"
+              href="/admin"
               onClick={() => setOpen(false)}
               className="btn-secondary justify-center"
             >
