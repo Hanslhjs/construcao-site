@@ -102,7 +102,7 @@ O envio de e-mails é **opcional** e *best-effort* (templates em `src/lib/emails
 - **Limites de tamanho** (API + `maxLength` nos formulários):
   - manifestação: título 140, mensagem 2.000, nome 100, contato 254 caracteres; resposta do admin 5.000;
   - notícia: título 160, resumo 300, conteúdo 30.000, categoria 40, link 500 caracteres.
-- `JWT_SECRET` forte é obrigatório em produção (32+ caracteres).
+- `JWT_SECRET` forte é obrigatório em produção (32+ caracteres). A validação acontece em **runtime** (em `src/lib/auth.ts`, na primeira operação de auth) e não no carregamento do módulo — assim o `next build` não falha quando a variável ainda não está disponível no build.
 
 > O rate limit em memória funciona em processo único (`next start`). Para múltiplas instâncias/serverless, trocar por Redis/Upstash.
 

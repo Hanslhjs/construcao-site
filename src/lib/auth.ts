@@ -9,24 +9,32 @@ export const AUTH_TOKEN_TTL_SECONDS = 60 * 60 * 8;
 const JWT_ISSUER = 'gremio-construcao';
 const JWT_AUDIENCE = 'gremio-admin';
 
-const isProduction = process.env.NODE_ENV === 'production';
-const rawJwtSecret =
-  process.env.JWT_SECRET ||
-  (isProduction ? '' : 'dev-secret-change-in-production');
+/**
+ * Lê e valida o segredo JWT apenas quando a autenticação é usada (em runtime).
+ * A validação não acontece no carregamento do módulo para não quebrar o
+ * `next build` (que importa as rotas para coletar configuração) quando as
+ * variáveis de ambiente ainda não estão disponíveis no momento do build.
+ */
+function getJwtSecret(): Uint8Array {
+  const isProduction = process.env.NODE_ENV === 'production';
+  const rawJwtSecret =
+    process.env.JWT_SECRET ||
+    (isProduction ? '' : 'dev-secret-change-in-production');
 
-if (!rawJwtSecret) {
-  throw new Error(
-    'JWT_SECRET não configurado. Defina uma variável de ambiente forte (32+ caracteres).'
-  );
+  if (!rawJwtSecret) {
+    throw new Error(
+      'JWT_SECRET não configurado. Defina uma variável de ambiente forte (32+ caracteres).'
+    );
+  }
+
+  if (isProduction && rawJwtSecret.length < 32) {
+    throw new Error(
+      'JWT_SECRET fraco. Em produção use um segredo com pelo menos 32 caracteres.'
+    );
+  }
+
+  return new TextEncoder().encode(rawJwtSecret);
 }
-
-if (isProduction && rawJwtSecret.length < 32) {
-  throw new Error(
-    'JWT_SECRET fraco. Em produção use um segredo com pelo menos 32 caracteres.'
-  );
-}
-
-const JWT_SECRET = new TextEncoder().encode(rawJwtSecret);
 
 export interface JWTPayload {
   userId: string;
@@ -45,7 +53,7 @@ export async function signAuthToken(payload: JWTPayload): Promise<string> {
     .setIssuer(JWT_ISSUER)
     .setAudience(JWT_AUDIENCE)
     .setExpirationTime(`${AUTH_TOKEN_TTL_SECONDS}s`)
-    .sign(JWT_SECRET);
+    .sign(getJwtSecret());
 }
 
 export async function verifyAuth(): Promise<JWTPayload | null> {
@@ -55,7 +63,7 @@ export async function verifyAuth(): Promise<JWTPayload | null> {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET, {
+    const { payload } = await jwtVerify(token, getJwtSecret(), {
       issuer: JWT_ISSUER,
       audience: JWT_AUDIENCE,
     });
