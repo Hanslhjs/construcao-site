@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { AtSign, Mail, Music, Guitar } from "lucide-react";
+import { AtSign, ExternalLink, Mail, Music, Guitar } from "lucide-react";
 
 const links = [
   { href: "/#como-funciona", label: "Como funciona" },
@@ -12,8 +12,8 @@ const links = [
 ];
 
 const socialLinks = [
-  { href: "#", label: "Instagram", icon: AtSign, aria: "Instagram do Grêmio" },
-  { href: "#", label: "E-mail", icon: Mail, aria: "E-mail do Grêmio" },
+  { href: "https://www.instagram.com/construcaoeteot/", label: "Instagram", icon: AtSign, aria: "Instagram do Grêmio" },
+  { href: "mailto:construcaogremio@gmail.com", label: "E-mail", icon: Mail, aria: "E-mail do Grêmio" },
 ];
 
 // Atualize anualmente (o prerender do Next 16 não permite new Date()).
@@ -117,6 +117,22 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
+
+          <div className="mt-8">
+            <p className="mb-3 text-micro font-condensed uppercase tracking-[0.2em] text-white/40">
+              Escola
+            </p>
+            <a
+              href="https://www.eteot.rio.br/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-xs font-condensed uppercase tracking-[0.14em] text-white/65 transition-colors hover:border-mustard/50 hover:bg-white/5 hover:text-mustard"
+              aria-label="Site ETEOT (abre em nova aba)"
+            >
+              Site ETEOT
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </div>
 

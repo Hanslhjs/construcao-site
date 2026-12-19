@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth';
-import { normalizeNewsLink } from '@/lib/news';
+import { parseNewsInput } from '@/lib/news';
 
 function buildSlug(title: string) {
   return title
@@ -51,42 +51,23 @@ export async function POST(request: Request) {
   try {
     await requireAdmin();
 
-    const {
-      title,
-      content,
-      excerpt,
-      coverImage,
-      category,
-      linkUrl,
-      published,
-    } = await request.json();
-
-    if (!title || !content) {
-      return NextResponse.json(
-        { error: 'Título e conteúdo são obrigatórios' },
-        { status: 400 }
-      );
+    const parsed = parseNewsInput(await request.json());
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
+    const { data } = parsed;
 
     const news = await prisma.news.create({
       data: {
-        title: String(title).trim(),
-        content,
-        excerpt:
-          (typeof excerpt === 'string' && excerpt.trim()) ||
-          String(content).substring(0, 160),
-        coverImage:
-          typeof coverImage === 'string' && coverImage.trim()
-            ? coverImage.trim()
-            : null,
-        category:
-          typeof category === 'string' && category.trim()
-            ? category.trim()
-            : null,
-        linkUrl: normalizeNewsLink(linkUrl),
-        published: published ?? false,
-        publishedAt: published ? new Date() : null,
-        slug: await uniqueSlug(String(title)),
+        title: data.title,
+        content: data.content,
+        excerpt: data.excerpt,
+        coverImage: data.coverImage,
+        category: data.category,
+        linkUrl: data.linkUrl,
+        published: data.published,
+        publishedAt: data.published ? new Date() : null,
+        slug: await uniqueSlug(data.title),
         authorId: 1, // TODO: pegar do usuário logado
       },
     });

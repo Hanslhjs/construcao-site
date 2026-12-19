@@ -12,6 +12,7 @@ interface Manifestation {
   id: string;
   protocol: string;
   type: string;
+  tema: string | null;
   title: string;
   content: string;
   status: string;
@@ -168,9 +169,21 @@ export function AcompanharForm() {
 
             {/* Conteúdo enviado */}
             <div className="panel p-5 sm:p-6">
-              <span className="eyebrow">
-                {tipoLabels[manifestation.type] ?? manifestation.type}
-              </span>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="eyebrow">
+                  {tipoLabels[manifestation.type] ?? manifestation.type}
+                </span>
+                {manifestation.tema && (
+                  <>
+                    <span className="text-ink-muted" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="font-condensed text-xs uppercase tracking-[0.1em] text-ink-muted">
+                      {manifestation.tema}
+                    </span>
+                  </>
+                )}
+              </div>
               <h2 className="mt-2 font-display text-2xl leading-snug">
                 {manifestation.title}
               </h2>

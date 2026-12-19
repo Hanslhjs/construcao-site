@@ -262,6 +262,7 @@ export default function HeroCollage() {
                     className="hero-collage__img"
                     sizes={layer.sizes}
                     priority={layer.priority}
+                    quality={90}
                   />
                 </div>
               ))}
@@ -323,6 +324,7 @@ export default function HeroCollage() {
             aria-hidden="true"
             sizes="(max-width: 700px) 40vw"
             priority={false}
+            quality={90}
           />
           <div className="hero-mobile-menu__top">
             <Link

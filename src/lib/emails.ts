@@ -26,6 +26,7 @@ const TYPE_LABELS: Record<string, string> = {
 export interface ManifestationEmailData {
   protocol: string;
   type: string;
+  tema?: string | null;
   title: string;
   authorName?: string | null;
   authorEmail?: string | null;
@@ -121,15 +122,20 @@ function button(href: string, label: string): string {
 export function buildProtocolCreatedEmail(data: {
   protocol: string;
   type: string;
+  tema?: string | null;
   siteUrl: string;
 }): { subject: string; html: string; text: string } {
-  const { protocol, type, siteUrl } = data;
+  const { protocol, type, tema, siteUrl } = data;
   const typeLabel = getTypeLabel(type);
+  const temaLabel = typeof tema === 'string' ? tema.trim() : '';
+  const temaHtml = temaLabel
+    ? ` Tema: <strong>${escapeHtml(temaLabel)}</strong>.`
+    : '';
   const trackingUrl = `${siteUrl}/acompanhar/?protocolo=${encodeURIComponent(protocol)}`;
   const subject = `Seu protocolo ${protocol} — Grêmio Construção`;
 
   const body = `
-    <p style="margin:0 0 12px 0;">Recebemos sua manifestação do tipo <strong>${escapeHtml(typeLabel)}</strong>. Guarde o protocolo abaixo para acompanhar o andamento.</p>
+    <p style="margin:0 0 12px 0;">Recebemos sua manifestação do tipo <strong>${escapeHtml(typeLabel)}</strong>.${temaHtml} Guarde o protocolo abaixo para acompanhar o andamento.</p>
     ${protocolBlock(protocol)}
     <p style="margin:0 0 20px 0;">Consulte o status e a resposta do Grêmio a qualquer momento:</p>
     <p style="margin:0 0 20px 0;">${button(trackingUrl, 'Acompanhar manifestação')}</p>
@@ -148,6 +154,8 @@ export function buildProtocolCreatedEmail(data: {
     '',
     'Recebemos sua manifestação e geramos seu protocolo:',
     protocol,
+    `Tipo: ${typeLabel}`,
+    ...(temaLabel ? [`Tema: ${temaLabel}`] : []),
     '',
     `Acompanhe o status e a resposta em: ${trackingUrl}`,
     '',
@@ -160,12 +168,14 @@ export function buildProtocolCreatedEmail(data: {
 export function buildAdminNewManifestationEmail(data: {
   protocol: string;
   type: string;
+  tema?: string | null;
   title: string;
   authorName?: string | null;
   siteUrl: string;
 }): { subject: string; html: string; text: string } {
-  const { protocol, type, title, authorName, siteUrl } = data;
+  const { protocol, type, tema, title, authorName, siteUrl } = data;
   const typeLabel = getTypeLabel(type);
+  const temaLabel = typeof tema === 'string' ? tema.trim() : '';
   const adminUrl = `${siteUrl}/admin/`;
   const subject = `Nova manifestação — ${protocol}`;
   const name = typeof authorName === 'string' ? authorName.trim() : '';
@@ -178,6 +188,7 @@ export function buildAdminNewManifestationEmail(data: {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;font-size:14px;border-collapse:collapse;">
       <tr><td style="padding:6px 0;color:#7a6a58;width:110px;">Protocolo</td><td style="padding:6px 0;font-family:'Courier New',Courier,monospace;font-weight:bold;">${escapeHtml(protocol)}</td></tr>
       <tr><td style="padding:6px 0;color:#7a6a58;">Tipo</td><td style="padding:6px 0;">${escapeHtml(typeLabel)}</td></tr>
+      ${temaLabel ? `<tr><td style="padding:6px 0;color:#7a6a58;">Tema</td><td style="padding:6px 0;">${escapeHtml(temaLabel)}</td></tr>` : ''}
       <tr><td style="padding:6px 0;color:#7a6a58;">Título</td><td style="padding:6px 0;">${escapeHtml(title)}</td></tr>
       <tr><td style="padding:6px 0;color:#7a6a58;">Identificação</td><td style="padding:6px 0;">${identification}</td></tr>
     </table>
@@ -196,6 +207,7 @@ export function buildAdminNewManifestationEmail(data: {
     '',
     `Protocolo: ${protocol}`,
     `Tipo: ${typeLabel}`,
+    ...(temaLabel ? [`Tema: ${temaLabel}`] : []),
     `Título: ${title}`,
     `Identificação: ${name || 'Anônima'}`,
     '',
@@ -235,6 +247,7 @@ export async function sendManifestationEmails(data: ManifestationEmailData): Pro
       ...buildProtocolCreatedEmail({
         protocol: data.protocol,
         type: data.type,
+        tema: data.tema,
         siteUrl,
       }),
     });
@@ -248,6 +261,7 @@ export async function sendManifestationEmails(data: ManifestationEmailData): Pro
       ...buildAdminNewManifestationEmail({
         protocol: data.protocol,
         type: data.type,
+        tema: data.tema,
         title: data.title,
         authorName: data.authorName ?? null,
         siteUrl,

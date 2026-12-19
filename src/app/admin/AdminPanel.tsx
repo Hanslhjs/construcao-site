@@ -22,11 +22,17 @@ import { cn } from '@/lib/utils';
 import { Container } from '@/components/ui/container';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
+import {
+  MANIFESTATION_LIMITS,
+  MANIFESTATION_TEMAS,
+} from '@/lib/manifestation';
+import { NEWS_LIMITS } from '@/lib/news';
 
 interface Manifestation {
   id: number;
   protocol: string;
   type: string;
+  tema: string | null;
   title: string;
   content: string;
   status: string;
@@ -80,6 +86,8 @@ interface DashboardStats {
   totalManifestations: number;
   byStatus: Record<string, number>;
   byType: Record<string, number>;
+  byTema: Record<string, number>;
+  semTema: number;
   recentManifestations: RecentManifestation[];
   recentNews: RecentNews[];
 }
@@ -88,12 +96,24 @@ type BadgeVariant = 'blue' | 'mustard' | 'lime' | 'default';
 
 const STATUS_META: Record<
   string,
-  { label: string; variant: BadgeVariant; bar: string }
+  { label: string; variant: BadgeVariant; color: string }
 > = {
-  RECEBIDA: { label: 'Recebida', variant: 'blue', bar: 'bg-blue' },
-  EM_ANALISE: { label: 'Em análise', variant: 'mustard', bar: 'bg-mustard' },
-  RESPONDIDA: { label: 'Respondida', variant: 'lime', bar: 'bg-lime' },
-  ARQUIVADA: { label: 'Arquivada', variant: 'default', bar: 'bg-ink-muted' },
+  RECEBIDA: { label: 'Recebida', variant: 'blue', color: 'var(--color-blue)' },
+  EM_ANALISE: {
+    label: 'Em análise',
+    variant: 'mustard',
+    color: 'var(--color-mustard)',
+  },
+  RESPONDIDA: {
+    label: 'Respondida',
+    variant: 'lime',
+    color: 'var(--color-lime)',
+  },
+  ARQUIVADA: {
+    label: 'Arquivada',
+    variant: 'default',
+    color: 'var(--color-ink-muted)',
+  },
 };
 
 const TIPO_LABELS: Record<string, string> = {
@@ -105,7 +125,34 @@ const TIPO_LABELS: Record<string, string> = {
   OUTRO: 'Não sei onde encaixar',
 };
 
+const TIPO_ORDER = [
+  'SUGESTAO',
+  'IDEIA',
+  'RECLAMACAO',
+  'RELATO',
+  'DEMANDA',
+  'OUTRO',
+];
+
+const TIPO_COLORS: Record<string, string> = {
+  SUGESTAO: 'var(--color-mustard)',
+  IDEIA: 'var(--color-lime)',
+  RECLAMACAO: 'var(--color-magenta)',
+  RELATO: 'var(--color-blue)',
+  DEMANDA: 'var(--color-terracotta)',
+  OUTRO: 'var(--color-ink-muted)',
+};
+
 const VALID_STATUSES = ['RECEBIDA', 'EM_ANALISE', 'RESPONDIDA', 'ARQUIVADA'];
+
+const TEMA_BARS = [
+  'bg-mustard',
+  'bg-terracotta',
+  'bg-magenta',
+  'bg-lime',
+  'bg-blue',
+  'bg-orange',
+];
 
 const emptyNewsForm = {
   title: '',
@@ -158,6 +205,24 @@ export function AdminPanel() {
   useEffect(() => {
     checkAuth();
   }, []);
+
+  // Trava o scroll do fundo e fecha o modal com Esc
+  useEffect(() => {
+    if (!selected) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSelected(null);
+        setResponseDraft('');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selected]);
 
   const checkAuth = async () => {
     try {
@@ -450,6 +515,21 @@ export function AdminPanel() {
     }
   };
 
+  const handleDeleteManifestation = async (id: number) => {
+    if (!confirm('Excluir esta manifestação? Esta ação não pode ser desfeita e remove também o histórico.')) return;
+    try {
+      const res = await fetch(`/api/admin/manifestations/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Erro ao excluir');
+      await Promise.all([loadManifestations(), loadStats()]);
+      if (selected?.id === id) {
+        setSelected(null);
+        setResponseDraft('');
+      }
+    } catch {
+      alert('Erro ao excluir manifestação');
+    }
+  };
+
   const formatDate = (dateStr: string) =>
     new Date(dateStr).toLocaleDateString('pt-BR', {
       day: '2-digit',
@@ -474,6 +554,7 @@ export function AdminPanel() {
       m.protocol.toLowerCase().includes(term) ||
       m.title.toLowerCase().includes(term) ||
       m.content.toLowerCase().includes(term) ||
+      (m.tema?.toLowerCase().includes(term) ?? false) ||
       (m.authorName?.toLowerCase().includes(term) ?? false) ||
       (m.authorEmail?.toLowerCase().includes(term) ?? false);
     return matchesStatus && matchesSearch;
@@ -490,8 +571,8 @@ export function AdminPanel() {
   if (!authenticated) {
     return (
       <div className="page-shell bg-grain">
-        <main className="page-main flex items-center justify-center px-5 py-16">
-          <div className="panel w-full max-w-sm p-8">
+        <main className="page-main flex items-center justify-center px-5 py-10 sm:py-16">
+          <div className="panel w-full max-w-sm p-6 sm:p-8">
             <span className="eyebrow">Acesso restrito</span>
             <h1 className="mt-2 font-display text-3xl">Área do Grêmio</h1>
             <p className="mt-2 text-sm text-ink-soft">
@@ -568,37 +649,61 @@ export function AdminPanel() {
           size="wide"
           className="flex h-16 items-center justify-between gap-3"
         >
-          <div className="flex items-baseline gap-3">
-            <Link href="/" className="font-display text-lg leading-none">
+          <div className="flex min-w-0 items-baseline gap-3">
+            <Link
+              href="/"
+              className="truncate font-display text-base leading-none sm:text-lg"
+            >
               Grêmio Construção
             </Link>
             <span className="hidden font-condensed text-xs uppercase tracking-[0.2em] text-ink-muted sm:inline">
               Painel
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/"
-              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+              aria-label="Ver site"
+              title="Ver site"
+              className={buttonVariants({
+                variant: 'ghost',
+                size: 'sm',
+                className: 'w-10 justify-center px-0 sm:w-auto sm:px-4',
+              })}
             >
-              Ver site
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Ver site</span>
+              <ExternalLink
+                className="h-4 w-4 sm:h-3.5 sm:w-3.5"
+                aria-hidden="true"
+              />
             </Link>
             <button
               onClick={handleLogout}
-              className={buttonVariants({ variant: 'poster-outline', size: 'sm' })}
+              aria-label="Sair"
+              title="Sair"
+              className={buttonVariants({
+                variant: 'poster-outline',
+                size: 'sm',
+                className: 'w-10 justify-center px-0 sm:w-auto sm:px-4',
+              })}
             >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              Sair
+              <LogOut
+                className="h-4 w-4 sm:h-3.5 sm:w-3.5"
+                aria-hidden="true"
+              />
+              <span className="hidden sm:inline">Sair</span>
             </button>
           </div>
         </Container>
       </header>
 
       {/* Abas */}
-      <div className="border-b border-line bg-paper">
+      <div className="sticky top-16 z-40 border-b border-line bg-paper/95 backdrop-blur">
         <Container size="wide">
-          <nav className="flex gap-7 overflow-x-auto" aria-label="Seções do painel">
+          <nav
+            className="tab-nav -mx-5 flex gap-5 overflow-x-auto px-5 sm:mx-0 sm:gap-7 sm:px-0"
+            aria-label="Seções do painel"
+          >
             {(
               [
                 { id: 'overview', label: 'Visão geral' },
@@ -626,11 +731,11 @@ export function AdminPanel() {
       </div>
 
       <main className="page-main">
-        <Container size="wide" className="py-8">
+        <Container size="wide" className="py-5 sm:py-8">
           {/* ======= VISÃO GERAL ======= */}
           {activeTab === 'overview' && (
-            <div className="space-y-6">
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="space-y-4 sm:space-y-6">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                 <StatCard
                   label="Total de manifestações"
                   value={stats?.totalManifestations ?? 0}
@@ -657,61 +762,77 @@ export function AdminPanel() {
                 />
               </div>
 
-              <div className="grid gap-6 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
                 <Panel title="Distribuição por status">
                   {statsLoading ? (
                     <Loading />
-                  ) : Object.keys(stats?.byStatus ?? {}).length === 0 ? (
+                  ) : (stats?.totalManifestations ?? 0) === 0 ? (
                     <Empty text="Nenhuma manifestação ainda." />
                   ) : (
-                    <div className="space-y-3">
-                      {VALID_STATUSES.map((status) => {
-                        const value = stats?.byStatus?.[status] ?? 0;
-                        if (value === 0 && status === 'ARQUIVADA') return null;
-                        return (
-                          <MeterRow
-                            key={status}
-                            label={STATUS_META[status].label}
-                            value={value}
-                            total={stats?.totalManifestations ?? 1}
-                            color={STATUS_META[status].bar}
-                          />
-                        );
-                      })}
-                    </div>
+                    <DonutChart
+                      total={stats?.totalManifestations ?? 0}
+                      data={VALID_STATUSES.map((status) => ({
+                        label: STATUS_META[status].label,
+                        value: stats?.byStatus?.[status] ?? 0,
+                        color: STATUS_META[status].color,
+                      }))}
+                    />
                   )}
                 </Panel>
 
                 <Panel title="Por tipo de manifestação">
                   {statsLoading ? (
                     <Loading />
-                  ) : Object.keys(stats?.byType ?? {}).length === 0 ? (
+                  ) : (stats?.totalManifestations ?? 0) === 0 ? (
                     <Empty text="Nenhuma manifestação ainda." />
                   ) : (
-                    <div className="space-y-3">
-                      {Object.entries(stats?.byType ?? {}).map(
-                        ([type, count]) => (
-                          <MeterRow
-                            key={type}
-                            label={TIPO_LABELS[type] ?? type}
-                            value={count}
-                            total={stats?.totalManifestations ?? 1}
-                            color="bg-terracotta"
-                          />
-                        )
-                      )}
-                    </div>
+                    <DonutChart
+                      total={stats?.totalManifestations ?? 0}
+                      data={TIPO_ORDER.map((type) => ({
+                        label: TIPO_LABELS[type] ?? type,
+                        value: stats?.byType?.[type] ?? 0,
+                        color: TIPO_COLORS[type] ?? 'var(--color-terracotta)',
+                      }))}
+                    />
                   )}
                 </Panel>
               </div>
 
-              <div className="grid gap-6 lg:grid-cols-2">
+              <Panel title="Distribuição por tema">
+                {statsLoading ? (
+                  <Loading />
+                ) : (stats?.totalManifestations ?? 0) === 0 ? (
+                  <Empty text="Nenhuma manifestação ainda." />
+                ) : (
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-x-8">
+                    {MANIFESTATION_TEMAS.map((tema, index) => (
+                      <MeterRow
+                        key={tema}
+                        label={tema}
+                        value={stats?.byTema?.[tema] ?? 0}
+                        total={stats?.totalManifestations ?? 1}
+                        color={TEMA_BARS[index % TEMA_BARS.length] ?? 'bg-terracotta'}
+                      />
+                    ))}
+                    {(stats?.semTema ?? 0) > 0 && (
+                      <MeterRow
+                        label="Sem tema"
+                        value={stats?.semTema ?? 0}
+                        total={stats?.totalManifestations ?? 1}
+                        color="bg-ink-muted"
+                      />
+                    )}
+                  </div>
+                )}
+              </Panel>
+
+              <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
                 <Panel
                   title="Manifestações recentes"
                   action={
                     <button
                       onClick={() => setActiveTab('manifestacoes')}
-                      className="inline-flex items-center gap-1 text-sm text-terracotta transition-colors hover:text-orange"
+                      className="inline-flex shrink-0 items-center gap-1 py-1 text-sm text-terracotta transition-colors hover:text-orange"
                     >
                       Ver todas
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -728,7 +849,7 @@ export function AdminPanel() {
                         <button
                           key={m.id}
                           onClick={() => openRecent(m)}
-                          className="flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-paper px-3 py-2.5 text-left transition-colors hover:bg-paper-dark"
+                          className="flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-paper px-3 py-2.5 text-left transition-colors hover:bg-paper-dark active:bg-paper-dark"
                         >
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium text-ink">
@@ -738,7 +859,9 @@ export function AdminPanel() {
                               {m.protocol}
                             </p>
                           </div>
-                          <StatusBadge status={m.status} />
+                          <span className="shrink-0">
+                            <StatusBadge status={m.status} />
+                          </span>
                         </button>
                       ))}
                     </div>
@@ -750,7 +873,7 @@ export function AdminPanel() {
                   action={
                     <button
                       onClick={() => setActiveTab('noticias')}
-                      className="inline-flex items-center gap-1 text-sm text-terracotta transition-colors hover:text-orange"
+                      className="inline-flex shrink-0 items-center gap-1 py-1 text-sm text-terracotta transition-colors hover:text-orange"
                     >
                       Gerenciar
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -776,7 +899,10 @@ export function AdminPanel() {
                               {formatDateShort(item.createdAt)}
                             </p>
                           </div>
-                          <Badge variant={item.published ? 'lime' : 'default'}>
+                          <Badge
+                            variant={item.published ? 'lime' : 'default'}
+                            className="shrink-0"
+                          >
                             {item.published ? 'Publicada' : 'Rascunho'}
                           </Badge>
                         </div>
@@ -793,9 +919,11 @@ export function AdminPanel() {
             <div className="space-y-5">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <h2 className="font-display text-2xl">Manifestações</h2>
+                  <h2 className="font-display text-xl sm:text-2xl">
+                    Manifestações
+                  </h2>
                   <p className="mt-1 text-sm text-ink-soft">
-                    Clique em uma linha para ler o conteúdo, responder e alterar o
+                    Abra um item para ler o conteúdo, responder e alterar o
                     status.
                   </p>
                 </div>
@@ -810,14 +938,14 @@ export function AdminPanel() {
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       placeholder="Buscar protocolo, título, texto..."
-                      className="input-compact pl-9 sm:w-64"
+                      className="input-compact input-search"
                       aria-label="Buscar manifestações"
                     />
                   </div>
                   <select
                     value={filterStatus}
                     onChange={(e) => setFilterStatus(e.target.value)}
-                    className="input-compact select-compact sm:w-44"
+                    className="input-compact select-compact input-status"
                     aria-label="Filtrar por status"
                   >
                     <option value="">Todos os status</option>
@@ -833,63 +961,169 @@ export function AdminPanel() {
               {manifestLoading ? (
                 <Loading />
               ) : filteredManifestations.length === 0 ? (
-                <div className="panel p-10 text-center text-sm text-ink-muted">
+                <div className="panel p-6 text-center text-sm text-ink-muted sm:p-10">
                   {manifestations.length === 0
                     ? 'Nenhuma manifestação encontrada.'
                     : 'Nenhuma manifestação corresponde ao filtro.'}
                 </div>
               ) : (
-                <div className="panel overflow-x-auto">
-                  <table className="table-editorial">
-                    <thead>
-                      <tr>
-                        <th>Protocolo</th>
-                        <th>Tipo</th>
-                        <th>Título</th>
-                        <th>Status</th>
-                        <th>Data</th>
-                        <th>Autor</th>
-                        <th aria-label="Abrir" />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredManifestations.map((m) => (
-                        <tr
-                          key={m.id}
-                          onClick={() => openManifestation(m)}
-                          className="cursor-pointer"
-                        >
-                          <td className="whitespace-nowrap font-mono text-xs font-medium">
-                            {m.protocol}
-                          </td>
-                          <td className="whitespace-nowrap text-ink-soft">
-                            {TIPO_LABELS[m.type] ?? m.type}
-                          </td>
-                          <td className="max-w-[18rem] truncate">{m.title}</td>
-                          <td>
+                <>
+                  {/* Mobile/tablet: cartões (a tabela de 8 colunas só cabe no desktop) */}
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
+                    {filteredManifestations.map((m) => (
+                      <article key={m.id} className="panel p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <button
+                            onClick={() => openManifestation(m)}
+                            className="min-w-0 flex-1 text-left"
+                            aria-label={`Abrir ${m.protocol}`}
+                          >
+                            <span className="block font-mono text-xs font-medium text-ink-muted">
+                              {m.protocol}
+                            </span>
+                            <span className="mt-1 block font-display text-lg leading-snug text-ink">
+                              {m.title}
+                            </span>
+                          </button>
+                          <span className="shrink-0">
                             <StatusBadge status={m.status} />
-                          </td>
-                          <td className="whitespace-nowrap text-ink-soft">
-                            {formatDateShort(m.createdAt)}
-                          </td>
-                          <td className="max-w-[10rem] truncate text-ink-soft">
+                          </span>
+                        </div>
+
+                        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+                          <span className="text-ink-soft">
+                            {TIPO_LABELS[m.type] ?? m.type}
+                          </span>
+                          {m.tema && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="text-ink-soft">{m.tema}</span>
+                            </>
+                          )}
+                          <span aria-hidden="true">·</span>
+                          <span>{formatDateShort(m.createdAt)}</span>
+                        </p>
+
+                        <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+                          <p className="min-w-0 flex-1 truncate text-xs text-ink-soft">
                             {m.authorName || m.authorEmail || (
                               <span className="italic text-ink-muted">
                                 Anônimo
                               </span>
                             )}
-                          </td>
-                          <td className="text-right">
-                            <ChevronRight
-                              className="ml-auto h-4 w-4 text-ink-muted"
-                              aria-hidden="true"
-                            />
-                          </td>
+                          </p>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <button
+                              onClick={() => openManifestation(m)}
+                              className="inline-flex h-10 items-center justify-center gap-1 rounded-lg border border-line bg-paper px-3 font-condensed text-xs uppercase tracking-[0.1em] text-ink-soft transition-colors hover:bg-paper-dark hover:text-terracotta active:bg-paper-dark"
+                            >
+                              Abrir
+                              <ChevronRight
+                                className="h-4 w-4"
+                                aria-hidden="true"
+                              />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteManifestation(m.id)}
+                              disabled={updatingId === m.id}
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-paper text-magenta transition-colors hover:bg-magenta/5 hover:text-magenta-deep active:bg-magenta/5 disabled:opacity-50"
+                              aria-label={`Excluir ${m.protocol}`}
+                              title="Excluir"
+                            >
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+
+                  {/* Desktop: tabela editorial */}
+                  <div className="panel hidden overflow-x-auto lg:block">
+                    <table className="table-editorial">
+                      <thead>
+                        <tr>
+                          <th>Protocolo</th>
+                          <th>Tipo</th>
+                          <th>Tema</th>
+                          <th>Título</th>
+                          <th>Status</th>
+                          <th>Data</th>
+                          <th>Autor</th>
+                          <th aria-label="Ações" />
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        {filteredManifestations.map((m) => (
+                          <tr
+                            key={m.id}
+                            onClick={() => openManifestation(m)}
+                            className="cursor-pointer"
+                          >
+                            <td className="whitespace-nowrap font-mono text-xs font-medium">
+                              {m.protocol}
+                            </td>
+                            <td className="whitespace-nowrap text-ink-soft">
+                              {TIPO_LABELS[m.type] ?? m.type}
+                            </td>
+                            <td className="max-w-[12rem] truncate text-ink-soft">
+                              {m.tema || (
+                                <span className="text-ink-muted">—</span>
+                              )}
+                            </td>
+                            <td className="max-w-[18rem] truncate">{m.title}</td>
+                            <td>
+                              <StatusBadge status={m.status} />
+                            </td>
+                            <td className="whitespace-nowrap text-ink-soft">
+                              {formatDateShort(m.createdAt)}
+                            </td>
+                            <td className="max-w-[10rem] truncate text-ink-soft">
+                              {m.authorName || m.authorEmail || (
+                                <span className="italic text-ink-muted">
+                                  Anônimo
+                                </span>
+                              )}
+                            </td>
+                            <td className="text-right">
+                              <div className="flex items-center justify-end gap-2">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openManifestation(m);
+                                  }}
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-paper text-ink-soft transition-colors hover:bg-paper-dark hover:text-terracotta"
+                                  aria-label={`Abrir ${m.protocol}`}
+                                  title="Abrir detalhes"
+                                >
+                                  <ChevronRight
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                  />
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteManifestation(m.id);
+                                  }}
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-paper text-magenta transition-colors hover:bg-magenta/5 hover:text-magenta-deep"
+                                  aria-label={`Excluir ${m.protocol}`}
+                                  title="Excluir"
+                                  disabled={updatingId === m.id}
+                                >
+                                  <Trash2
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                  />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
           )}
@@ -897,16 +1131,20 @@ export function AdminPanel() {
           {/* ======= NOTÍCIAS ======= */}
           {activeTab === 'noticias' && (
             <div className="space-y-5">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="font-display text-2xl">Notícias</h2>
+                  <h2 className="font-display text-xl sm:text-2xl">Notícias</h2>
                   <p className="mt-1 text-sm text-ink-soft">
                     Publique e edite as notícias exibidas no site.
                   </p>
                 </div>
                 <button
                   onClick={handleNewNews}
-                  className={buttonVariants({ variant: 'primary', size: 'sm' })}
+                  className={buttonVariants({
+                    variant: 'primary',
+                    size: 'sm',
+                    className: 'w-full sm:w-auto',
+                  })}
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   Nova notícia
@@ -914,7 +1152,10 @@ export function AdminPanel() {
               </div>
 
               {showNewsForm && (
-                <form onSubmit={handleNewsSubmit} className="panel space-y-4 p-6">
+                <form
+                  onSubmit={handleNewsSubmit}
+                  className="panel space-y-4 p-4 sm:p-6"
+                >
                   <h3 className="font-display text-xl">
                     {editingNews ? 'Editar notícia' : 'Nova notícia'}
                   </h3>
@@ -940,6 +1181,7 @@ export function AdminPanel() {
                         }))
                       }
                       required
+                      maxLength={NEWS_LIMITS.title}
                       className="input-compact"
                     />
                   </div>
@@ -958,6 +1200,7 @@ export function AdminPanel() {
                         }))
                       }
                       rows={2}
+                      maxLength={NEWS_LIMITS.excerpt}
                       className="input-compact resize-y"
                       placeholder="Texto curto exibido no card da notícia. Se vazio, usamos o início do conteúdo."
                     />
@@ -978,6 +1221,7 @@ export function AdminPanel() {
                       }
                       required
                       rows={6}
+                      maxLength={NEWS_LIMITS.content}
                       className="input-compact min-h-32 resize-y"
                     />
                   </div>
@@ -996,6 +1240,7 @@ export function AdminPanel() {
                           category: e.target.value,
                         }))
                       }
+                      maxLength={NEWS_LIMITS.category}
                       className="input-compact"
                       placeholder="Ex.: Grêmio, Escola, Avisos"
                     />
@@ -1091,6 +1336,7 @@ export function AdminPanel() {
                           linkUrl: e.target.value,
                         }))
                       }
+                      maxLength={NEWS_LIMITS.linkUrl}
                       className="input-compact"
                       placeholder="https://instagram.com/p/... ou /enviar"
                     />
@@ -1115,13 +1361,14 @@ export function AdminPanel() {
                     Publicada no site
                   </label>
 
-                  <div className="flex gap-2 pt-1">
+                  <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row">
                     <button
                       type="submit"
                       disabled={newsFormLoading || imageUploading}
                       className={buttonVariants({
                         variant: 'primary',
                         size: 'sm',
+                        className: 'w-full sm:w-auto',
                       })}
                     >
                       {newsFormLoading ? 'Salvando...' : 'Salvar notícia'}
@@ -1129,7 +1376,11 @@ export function AdminPanel() {
                     <button
                       type="button"
                       onClick={cancelNewsForm}
-                      className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                      className={buttonVariants({
+                        variant: 'ghost',
+                        size: 'sm',
+                        className: 'w-full sm:w-auto',
+                      })}
                     >
                       Cancelar
                     </button>
@@ -1140,11 +1391,11 @@ export function AdminPanel() {
               {newsLoading ? (
                 <Loading />
               ) : news.length === 0 ? (
-                <div className="panel p-10 text-center text-sm text-ink-muted">
+                <div className="panel p-6 text-center text-sm text-ink-muted sm:p-10">
                   Nenhuma notícia cadastrada ainda.
                 </div>
               ) : (
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {news.map((item) => (
                     <article
                       key={item.id}
@@ -1159,10 +1410,13 @@ export function AdminPanel() {
                         />
                       )}
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="font-display text-lg leading-snug">
+                        <h3 className="min-w-0 font-display text-lg leading-snug">
                           {item.title}
                         </h3>
-                        <Badge variant={item.published ? 'lime' : 'default'}>
+                        <Badge
+                          variant={item.published ? 'lime' : 'default'}
+                          className="shrink-0"
+                        >
                           {item.published ? 'Publicada' : 'Rascunho'}
                         </Badge>
                       </div>
@@ -1181,14 +1435,14 @@ export function AdminPanel() {
                       <div className="mt-4 flex gap-4 border-t border-line pt-3">
                         <button
                           onClick={() => handleEditNews(item)}
-                          className="inline-flex items-center gap-1.5 font-condensed text-xs uppercase tracking-[0.1em] text-terracotta transition-colors hover:text-orange"
+                          className="inline-flex items-center gap-1.5 py-1.5 font-condensed text-xs uppercase tracking-[0.1em] text-terracotta transition-colors hover:text-orange"
                         >
                           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                           Editar
                         </button>
                         <button
                           onClick={() => handleDeleteNews(item.id)}
-                          className="inline-flex items-center gap-1.5 font-condensed text-xs uppercase tracking-[0.1em] text-magenta transition-colors hover:text-magenta-deep"
+                          className="inline-flex items-center gap-1.5 py-1.5 font-condensed text-xs uppercase tracking-[0.1em] text-magenta transition-colors hover:text-magenta-deep"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           Excluir
@@ -1213,31 +1467,38 @@ export function AdminPanel() {
           aria-label={`Manifestação ${selected.protocol}`}
         >
           <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
-            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-paper p-5">
-              <div>
-                <p className="font-mono text-lg font-semibold tracking-[0.08em]">
-                  {selected.protocol}
-                </p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                  <StatusBadge status={selected.status} />
-                  <span className="text-xs text-ink-muted">
-                    {TIPO_LABELS[selected.type] ?? selected.type} ·{' '}
-                    {formatDate(selected.createdAt)}
-                  </span>
+            <div className="sticky top-0 z-10 border-b border-line bg-paper px-4 pb-4 pt-3 sm:px-5 sm:py-5">
+              <div
+                className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line-strong sm:hidden"
+                aria-hidden="true"
+              />
+              <div className="flex items-start justify-between gap-3 sm:gap-4">
+                <div className="min-w-0">
+                  <p className="font-mono text-base font-semibold tracking-[0.08em] sm:text-lg">
+                    {selected.protocol}
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <StatusBadge status={selected.status} />
+                    <span className="text-xs text-ink-muted">
+                      {TIPO_LABELS[selected.type] ?? selected.type}
+                      {selected.tema ? ` · ${selected.tema}` : ''} ·{' '}
+                      {formatDate(selected.createdAt)}
+                    </span>
+                  </div>
                 </div>
+                <button
+                  onClick={closeManifestation}
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-ink-soft transition-colors hover:bg-ink hover:text-paper sm:h-8 sm:w-8"
+                  aria-label="Fechar"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
-              <button
-                onClick={closeManifestation}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-ink-soft transition-colors hover:bg-ink hover:text-paper"
-                aria-label="Fechar"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
             </div>
 
-            <div className="space-y-6 p-5 sm:p-6">
+            <div className="space-y-5 p-4 sm:space-y-6 sm:p-6">
               <div>
-                <h2 className="font-display text-2xl leading-snug">
+                <h2 className="font-display text-xl leading-snug sm:text-2xl">
                   {selected.title}
                 </h2>
                 <p className="mt-3 whitespace-pre-wrap text-ink-soft">
@@ -1278,10 +1539,10 @@ export function AdminPanel() {
                       onClick={() => handleStatusChange(selected, status)}
                       disabled={updatingId === selected.id}
                       className={cn(
-                        'rounded-full border px-3 py-1.5 font-condensed text-xs uppercase tracking-[0.1em] transition-colors disabled:opacity-50',
+                        'rounded-full border px-3.5 py-2 font-condensed text-xs uppercase tracking-[0.1em] transition-colors disabled:opacity-50 sm:py-1.5',
                         selected.status === status
                           ? 'border-terracotta bg-terracotta text-white'
-                          : 'border-line bg-paper text-ink-soft hover:border-terracotta hover:text-terracotta'
+                          : 'border-line bg-paper text-ink-soft hover:border-terracotta hover:text-terracotta active:border-terracotta'
                       )}
                     >
                       {STATUS_META[status].label}
@@ -1299,10 +1560,11 @@ export function AdminPanel() {
                   value={responseDraft}
                   onChange={(e) => setResponseDraft(e.target.value)}
                   rows={4}
+                  maxLength={MANIFESTATION_LIMITS.response}
                   className="input-collage resize-y"
                   placeholder="Escreva a resposta que aparecerá para quem consultar este protocolo..."
                 />
-                <div className="mt-3 flex items-center justify-between gap-3">
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                   <p className="text-xs text-ink-muted">
                     Ao salvar uma resposta, o status passa para Respondida.
                   </p>
@@ -1312,7 +1574,7 @@ export function AdminPanel() {
                     className={buttonVariants({
                       variant: 'primary',
                       size: 'sm',
-                      className: 'shrink-0',
+                      className: 'w-full sm:w-auto sm:shrink-0',
                     })}
                   >
                     {savingResponse ? 'Salvando...' : 'Salvar resposta'}
@@ -1327,12 +1589,12 @@ export function AdminPanel() {
                     {selected.history.map((h) => (
                       <li
                         key={h.id}
-                        className="flex gap-3 border-l-2 border-line pl-3 text-ink-soft"
+                        className="flex flex-col gap-0.5 border-l-2 border-line pl-3 text-ink-soft sm:flex-row sm:gap-3"
                       >
                         <span className="shrink-0 text-xs text-ink-muted">
                           {formatDate(h.createdAt)}
                         </span>
-                        <span>
+                        <span className="min-w-0">
                           {h.statusFrom
                             ? `${STATUS_META[h.statusFrom]?.label ?? h.statusFrom} → `
                             : ''}
@@ -1340,7 +1602,7 @@ export function AdminPanel() {
                             {STATUS_META[h.statusTo]?.label ?? h.statusTo}
                           </strong>
                           {h.note && (
-                            <span className="block text-xs text-ink-muted">
+                            <span className="block break-words text-xs text-ink-muted">
                               {h.note}
                             </span>
                           )}
@@ -1380,19 +1642,19 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="panel p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="font-condensed text-xs uppercase tracking-[0.14em] text-ink-muted">
+    <div className="panel p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-2 sm:gap-3">
+        <div className="min-w-0">
+          <p className="font-condensed text-[0.68rem] uppercase leading-snug tracking-[0.12em] text-ink-muted sm:text-xs sm:tracking-[0.14em]">
             {label}
           </p>
-          <p className="mt-2 font-display text-4xl leading-none text-ink">
+          <p className="mt-2 font-display text-3xl leading-none text-ink sm:text-4xl">
             {value}
           </p>
         </div>
         <span
           className={cn(
-            'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white',
+            'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white sm:h-9 sm:w-9',
             accent
           )}
         >
@@ -1413,9 +1675,9 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="panel p-5 sm:p-6">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="font-display text-xl">{title}</h2>
+    <section className="panel p-4 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h2 className="font-display text-lg sm:text-xl">{title}</h2>
         {action}
       </div>
       {children}
@@ -1436,10 +1698,10 @@ function MeterRow({
 }) {
   const pct = total > 0 ? Math.round((value / total) * 100) : 0;
   return (
-    <div>
-      <div className="flex items-baseline justify-between text-sm">
-        <span className="text-ink-soft">{label}</span>
-        <span className="font-medium text-ink">{value}</span>
+    <div className="min-w-0">
+      <div className="flex items-baseline justify-between gap-2 text-xs sm:text-sm">
+        <span className="truncate text-ink-soft">{label}</span>
+        <span className="shrink-0 font-medium text-ink">{value}</span>
       </div>
       <div className="meter mt-1.5">
         <div
@@ -1454,6 +1716,124 @@ function MeterRow({
 function Loading() {
   return (
     <div className="py-8 text-center text-sm text-ink-muted">Carregando...</div>
+  );
+}
+
+interface DonutDatum {
+  label: string;
+  value: number;
+  color: string;
+}
+
+function DonutChart({ data, total }: { data: DonutDatum[]; total: number }) {
+  const [active, setActive] = useState<number | null>(null);
+  const SIZE = 160;
+  const STROKE = 22;
+  const radius = (SIZE - STROKE) / 2;
+  const circumference = 2 * Math.PI * radius;
+
+  const visible = data.filter((item) => item.value > 0);
+  const sum = visible.reduce((acc, item) => acc + item.value, 0);
+  const safeSum = sum > 0 ? sum : 1;
+  const gap = visible.length > 1 ? 2.5 : 0;
+
+  let cumulative = 0;
+  const segments = visible.map((item) => {
+    const fraction = item.value / safeSum;
+    const rawDash = fraction * circumference;
+    const dash = Math.max(rawDash - gap, 0.001);
+    const offset = -(cumulative * circumference);
+    cumulative += fraction;
+    return {
+      ...item,
+      dash,
+      offset,
+      pct: Math.round(fraction * 100),
+    };
+  });
+
+  const summary = segments
+    .map((seg) => `${seg.label}: ${seg.value} (${seg.pct}%)`)
+    .join('; ');
+
+  return (
+    <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-6">
+      <div className="relative h-32 w-32 shrink-0 sm:h-40 sm:w-40">
+        <svg
+          viewBox={`0 0 ${SIZE} ${SIZE}`}
+          className="h-full w-full"
+          role="img"
+          aria-label={`Distribuição: ${summary}`}
+        >
+          <g transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}>
+            <circle
+              cx={SIZE / 2}
+              cy={SIZE / 2}
+              r={radius}
+              fill="none"
+              stroke="var(--color-line)"
+              strokeWidth={STROKE}
+            />
+            {segments.map((seg, index) => (
+              <circle
+                key={seg.label}
+                cx={SIZE / 2}
+                cy={SIZE / 2}
+                r={radius}
+                fill="none"
+                stroke={seg.color}
+                strokeWidth={active === index ? STROKE + 4 : STROKE}
+                strokeDasharray={`${seg.dash} ${circumference - seg.dash}`}
+                strokeDashoffset={seg.offset}
+                opacity={active === null || active === index ? 1 : 0.3}
+                className="cursor-pointer transition-[stroke-width,opacity] duration-200"
+                onMouseEnter={() => setActive(index)}
+                onMouseLeave={() => setActive(null)}
+              >
+                <title>{`${seg.label}: ${seg.value} (${seg.pct}%)`}</title>
+              </circle>
+            ))}
+          </g>
+        </svg>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+          <span className="font-display text-2xl leading-none text-ink sm:text-3xl">
+            {total}
+          </span>
+          <span className="mt-1 font-condensed text-[0.6rem] uppercase tracking-[0.12em] text-ink-muted sm:text-[0.65rem] sm:tracking-[0.16em]">
+            {total === 1 ? 'manifestação' : 'manifestações'}
+          </span>
+        </div>
+      </div>
+
+      <ul className="w-full min-w-0 space-y-0.5 sm:space-y-1.5">
+        {segments.map((seg, index) => (
+          <li
+            key={seg.label}
+            onMouseEnter={() => setActive(index)}
+            onMouseLeave={() => setActive(null)}
+            className={cn(
+              'flex items-center justify-between gap-3 rounded-lg px-1 py-1.5 text-sm transition-opacity sm:px-2 sm:py-1',
+              active !== null && active !== index && 'opacity-40'
+            )}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: seg.color }}
+                aria-hidden="true"
+              />
+              <span className="truncate text-ink-soft">{seg.label}</span>
+            </span>
+            <span className="shrink-0 font-medium text-ink">
+              {seg.value}
+              <span className="ml-1 text-xs font-normal text-ink-muted">
+                {seg.pct}%
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

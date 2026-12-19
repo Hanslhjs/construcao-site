@@ -3,10 +3,10 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  // Local: "file:./dev.db" (definido no .env)
-  // Produção: URL do banco online gratuito (ex.: TiDB/PlanetScale)
+  provider = "postgresql"
+  // DATABASE_URL: conexao pooled (runtime). DIRECT_URL: conexao direta (migracoes / db push).
   url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -25,6 +25,7 @@ model Manifestation {
   id              Int      @id @default(autoincrement())
   protocol        String   @unique // GC-2026-0042
   type            String   // SUGESTAO | RECLAMACAO | IDEIA | RELATO | DEMANDA
+  tema            String?  // Tema livre (lista fixa validada na API)
   title           String
   content         String
   authorName      String?  @map("author_name")
@@ -37,7 +38,6 @@ model Manifestation {
   updatedAt       DateTime @updatedAt @map("updated_at")
   history         ManifestationHistory[]
 
-  @@index([protocol])
   @@index([status])
   @@index([createdAt])
   @@map("manifestations")

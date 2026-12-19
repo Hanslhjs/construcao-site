@@ -7,9 +7,9 @@ const BCRYPT_ROUNDS = 12;
 const isBcryptHash = (value: string) => /^\$2[aby]\$\d{2}\$/.test(value);
 
 async function main() {
-  // Cria usuário admin (login: admin@gremio.local / senha: admin)
-  const adminEmail = 'admin@gremio.local';
-  const adminPassword = 'admin';
+  const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim() || 'admin@gremio.local';
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'admin';
+  const adminName = process.env.SEED_ADMIN_NAME?.trim() || 'Administrador';
 
   let admin = await prisma.user.findUnique({
     where: { email: adminEmail },
@@ -19,7 +19,7 @@ async function main() {
     admin = await prisma.user.create({
       data: {
         email: adminEmail,
-        name: 'Administrador',
+        name: adminName,
         passwordHash: await bcrypt.hash(adminPassword, BCRYPT_ROUNDS),
         role: 'ADMIN',
       },

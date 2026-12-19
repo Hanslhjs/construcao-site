@@ -2,10 +2,14 @@ import { NextResponse } from 'next/server';
 import { mkdir, writeFile } from 'fs/promises';
 import path from 'path';
 import { randomUUID } from 'crypto';
+import sharp from 'sharp';
 import { requireAdmin } from '@/lib/auth';
 import { getClientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
+import { hasBlobStorage, uploadNewsCover } from '@/lib/storage';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+const MAX_WIDTH = 1600;
+const WEBP_QUALITY = 80;
 
 const ALLOWED_MIME: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -70,6 +74,15 @@ function detectImageType(buffer: Buffer): DetectedImage | null {
   return null;
 }
 
+/** Reencoda a imagem para WebP (largura máxima 1600px) para economizar storage. */
+async function toOptimizedWebp(bytes: Buffer): Promise<Buffer> {
+  return sharp(bytes, { animated: true })
+    .rotate()
+    .resize({ width: MAX_WIDTH, withoutEnlargement: true })
+    .webp({ quality: WEBP_QUALITY })
+    .toBuffer();
+}
+
 export async function POST(request: Request) {
   try {
     await requireAdmin();
@@ -124,17 +137,36 @@ export async function POST(request: Request) {
       );
     }
 
-    // Armazena fora de public/ e serve via rota própria com Content-Type fixo.
-    const uploadDir = path.join(
-      process.cwd(),
-      'storage',
-      'uploads',
-      'news'
-    );
-    await mkdir(uploadDir, { recursive: true });
+    let optimized: Buffer;
+    try {
+      optimized = await toOptimizedWebp(bytes);
+    } catch {
+      return NextResponse.json(
+        { error: 'Não foi possível processar a imagem enviada.' },
+        { status: 400 }
+      );
+    }
 
-    const filename = `${Date.now()}-${randomUUID().slice(0, 8)}.${detected.ext}`;
-    await writeFile(path.join(uploadDir, filename), bytes);
+    const filename = `${Date.now()}-${randomUUID().slice(0, 8)}.webp`;
+
+    // Produção: Vercel Blob (filesystem serverless é efêmero).
+    if (hasBlobStorage()) {
+      const url = await uploadNewsCover(optimized, filename);
+      return NextResponse.json({ url }, { status: 201 });
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      console.error('BLOB_READ_WRITE_TOKEN não configurado em produção.');
+      return NextResponse.json(
+        { error: 'Armazenamento de imagens não configurado.' },
+        { status: 500 }
+      );
+    }
+
+    // Desenvolvimento sem token do Blob: salva localmente fora de public/.
+    const uploadDir = path.join(process.cwd(), 'storage', 'uploads', 'news');
+    await mkdir(uploadDir, { recursive: true });
+    await writeFile(path.join(uploadDir, filename), optimized);
 
     return NextResponse.json(
       { url: `/uploads/news/${filename}` },

@@ -48,7 +48,17 @@ const nextConfig: NextConfig = {
   // Export estǭtico (necessǭrio para GitHub Pages).
   output: isGithubPages ? "export" : undefined,
   // Sem otimizador de imagens no export estǭtico.
-  images: { unoptimized: isGithubPages },
+  // WebP em qualidade 90 no hero (sem AVIF, que suavizava os recortes);
+  // mantém os deviceSizes padrão (inclui 2048/3840) para telas retina.
+  images: {
+    unoptimized: isGithubPages,
+    formats: ['image/webp'],
+    qualities: [75, 90],
+    remotePatterns: [
+      { protocol: 'https', hostname: '**' },
+      { protocol: 'http', hostname: '**' },
+    ],
+  },
   basePath,
   assetPrefix: basePath || undefined,
   trailingSlash: true,

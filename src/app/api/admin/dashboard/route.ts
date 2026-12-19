@@ -12,6 +12,7 @@ export async function GET() {
       totalManifestations,
       byStatus,
       byType,
+      byTema,
       recentManifestations,
       recentNews,
     ] = await Promise.all([
@@ -28,6 +29,13 @@ export async function GET() {
       prisma.manifestation.groupBy({
         by: ['type'],
         _count: { type: true },
+      }),
+
+      // Por tema (opcional — registros antigos podem ter tema nulo).
+      // `_all` porque COUNT(tema) ignora NULL e zeraria o grupo sem tema.
+      prisma.manifestation.groupBy({
+        by: ['tema'],
+        _count: { _all: true },
       }),
 
       // Manifestações recentes (últimas 10)
@@ -72,10 +80,22 @@ export async function GET() {
       typeMap[item.type] = item._count.type;
     });
 
+    const temaMap: Record<string, number> = {};
+    let semTema = 0;
+    byTema.forEach((item) => {
+      if (item.tema) {
+        temaMap[item.tema] = item._count._all;
+      } else {
+        semTema += item._count._all;
+      }
+    });
+
     return NextResponse.json({
       totalManifestations,
       byStatus: statusMap,
       byType: typeMap,
+      byTema: temaMap,
+      semTema,
       recentManifestations,
       recentNews,
     });

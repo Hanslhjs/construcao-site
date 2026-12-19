@@ -1695,6 +1695,13 @@
   border-color: var(--color-terracotta);
   box-shadow: 0 0 0 3px rgba(201, 88, 54, 0.15);
 }
+/* No mobile, 16px evita o zoom automático do iOS ao focar o campo */
+@media (max-width: 639px) {
+  .input-compact {
+    font-size: 1rem;
+    min-height: 2.75rem;
+  }
+}
 
 /* Select com seta customizada */
 .select-compact {
@@ -1705,6 +1712,21 @@
   background-size: 0.9rem;
   padding-right: 2rem;
   cursor: pointer;
+}
+
+/* Campo de busca/filtro do painel — larguras só no desktop
+   (o CSS de .input-compact não está em @layer, então vence utilitários
+   do Tailwind como pl-9/sm:w-64; por isso as medidas ficam aqui) */
+.input-compact.input-search {
+  padding-left: 2.25rem;
+}
+@media (min-width: 640px) {
+  .input-compact.input-search {
+    width: 16rem;
+  }
+  .input-compact.input-status {
+    width: 11rem;
+  }
 }
 
 /* Barra de progresso horizontal (dashboard) */
@@ -1754,8 +1776,16 @@
 }
 
 /* Abas do painel */
+.tab-nav {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.tab-nav::-webkit-scrollbar {
+  display: none;
+}
 .tab-button {
   position: relative;
+  flex-shrink: 0;
   padding: 0.85rem 0.25rem;
   font-family: var(--font-condensed);
   font-size: 0.85rem;
@@ -1796,6 +1826,33 @@
   box-shadow: var(--shadow-lifted);
   animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+/* Mobile: o modal vira uma folha inferior (bottom sheet) */
+@media (max-width: 639px) {
+  .modal-overlay {
+    align-items: end;
+    justify-items: stretch;
+    padding: 0;
+  }
+  .modal-panel {
+    width: 100%;
+    max-height: 92dvh;
+    max-height: 92svh;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: sheetIn 0.25s ease-out;
+  }
+}
+@keyframes sheetIn {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
 
 /* ============================================================
    PRINT STYLES
@@ -1805,4 +1862,108 @@
   body { background: white !important; color: black !important; }
   .header-collage, .footer-collage { display: none !important; }
   a { text-decoration: none; color: black; }
+}
+
+/* ============================================================
+   FORMULÁRIO DE MANIFESTAÇÃO — seletor de tipo em botões
+   Bloco próprio (.type-picker*) para não colidir com o
+   .type-grid/.type-card da seção "O que enviar" da landing.
+   ============================================================ */
+.type-picker {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.type-picker__option {
+  position: relative;
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.95rem 0.5rem;
+  text-align: center;
+  cursor: pointer;
+  background: var(--color-paper);
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-organic);
+  color: var(--color-ink-soft);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.type-picker__option:nth-child(4),
+.type-picker__option:nth-child(5) {
+  grid-column: span 3;
+}
+.type-picker__option:hover {
+  border-color: var(--color-line-strong);
+  box-shadow: var(--shadow-paper);
+  transform: translateY(-2px);
+}
+.type-picker__option:has(input:focus-visible) {
+  outline: 2px solid var(--color-magenta);
+  outline-offset: 2px;
+}
+.type-picker__icon {
+  color: inherit;
+  transition: color 0.2s ease;
+}
+.type-picker__label {
+  font-family: var(--font-condensed);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.type-picker__check {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  color: var(--accent, var(--color-terracotta));
+}
+
+/* Cor de destaque por tipo */
+.type-picker__option[data-type="SUGESTAO"] { --accent: var(--color-mustard); }
+.type-picker__option[data-type="IDEIA"] { --accent: var(--color-lime); }
+.type-picker__option[data-type="RECLAMACAO"] { --accent: var(--color-magenta); }
+.type-picker__option[data-type="RELATO"] { --accent: var(--color-blue); }
+.type-picker__option[data-type="DEMANDA"] { --accent: var(--color-terracotta); }
+
+.type-picker__option.is-selected {
+  border-color: var(--accent, var(--color-terracotta));
+  border-width: 2px;
+  color: var(--color-ink);
+  background: color-mix(
+    in srgb,
+    var(--accent, var(--color-terracotta)) 9%,
+    var(--color-paper)
+  );
+  box-shadow: var(--shadow-paper);
+}
+.type-picker__option.is-selected .type-picker__icon {
+  color: var(--accent, var(--color-terracotta));
+}
+
+/* Mobile: mantém 3 + 2 compactando espaçamento, fonte e ícone */
+@media (max-width: 700px) {
+  .type-picker {
+    gap: 0.4rem;
+  }
+  .type-picker__option {
+    padding: 0.7rem 0.25rem;
+    gap: 0.35rem;
+  }
+  .type-picker__icon {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  .type-picker__label {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+  }
 }

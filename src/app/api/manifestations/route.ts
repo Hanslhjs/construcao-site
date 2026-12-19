@@ -2,6 +2,7 @@ import { NextResponse, after } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getClientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 import { sendManifestationEmails } from '@/lib/emails';
+import { isValidTema, MANIFESTATION_LIMITS } from '@/lib/manifestation';
 
 export async function POST(request: Request) {
   try {
@@ -17,12 +18,53 @@ export async function POST(request: Request) {
       );
     }
 
-    const { type, title, content, authorName, authorEmail } = await request.json();
+    const body = await request.json();
+    const { type, tema } = body ?? {};
+    const title = typeof body?.title === 'string' ? body.title.trim() : '';
+    const content = typeof body?.content === 'string' ? body.content.trim() : '';
+    const authorName =
+      typeof body?.authorName === 'string' ? body.authorName.trim() : '';
+    const authorEmail =
+      typeof body?.authorEmail === 'string' ? body.authorEmail.trim() : '';
 
     // Validação básica
     if (!type || !title || !content) {
       return NextResponse.json(
         { error: 'Campos obrigatórios: tipo, título e conteúdo são obrigatórios' },
+        { status: 400 }
+      );
+    }
+
+    // Limites de tamanho (proteção do banco contra payloads gigantes)
+    if (title.length > MANIFESTATION_LIMITS.title) {
+      return NextResponse.json(
+        {
+          error: `O título deve ter no máximo ${MANIFESTATION_LIMITS.title} caracteres`,
+        },
+        { status: 400 }
+      );
+    }
+    if (content.length > MANIFESTATION_LIMITS.content) {
+      return NextResponse.json(
+        {
+          error: `A mensagem deve ter no máximo ${MANIFESTATION_LIMITS.content} caracteres`,
+        },
+        { status: 400 }
+      );
+    }
+    if (authorName.length > MANIFESTATION_LIMITS.authorName) {
+      return NextResponse.json(
+        {
+          error: `O nome deve ter no máximo ${MANIFESTATION_LIMITS.authorName} caracteres`,
+        },
+        { status: 400 }
+      );
+    }
+    if (authorEmail.length > MANIFESTATION_LIMITS.authorEmail) {
+      return NextResponse.json(
+        {
+          error: `O contato deve ter no máximo ${MANIFESTATION_LIMITS.authorEmail} caracteres`,
+        },
         { status: 400 }
       );
     }
@@ -35,6 +77,15 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    // Validação do tema (opcional, mas se vier precisa ser da lista)
+    if (tema != null && tema !== '' && !isValidTema(tema)) {
+      return NextResponse.json(
+        { error: 'Tema inválido. Selecione uma opção da lista.' },
+        { status: 400 }
+      );
+    }
+    const cleanTema = typeof tema === 'string' && tema ? tema : null;
 
     // Gera protocolo seguro: GC-2026-X7K9 (aleatório, não sequencial)
     const year = new Date().getFullYear();
@@ -68,6 +119,7 @@ export async function POST(request: Request) {
       data: {
         protocol,
         type,
+        tema: cleanTema,
         title,
         content,
         authorName: authorName || null,
@@ -83,6 +135,7 @@ export async function POST(request: Request) {
         await sendManifestationEmails({
           protocol,
           type,
+          tema: manifestation.tema,
           title,
           authorName: manifestation.authorName,
           authorEmail: manifestation.authorEmail,
